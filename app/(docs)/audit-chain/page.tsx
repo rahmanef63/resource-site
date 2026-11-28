@@ -66,6 +66,17 @@ const GUARDS = [
     severity: "BANNED files + missing _schema.ts are errors. Naming + missing tables export are warnings.",
   },
   {
+    name: "validate:rust-profile",
+    script: "scripts/validation/validate-rust-profile.mjs",
+    coverage: "Experimental Rust File Explorer core",
+    rules: [
+      "Implementation descriptor references the existing canonical slice contract",
+      "Only implemented capabilities may be advertised",
+      "Native Rust gates: fmt, check, Clippy and tests run independently of frontend packages",
+    ],
+    severity: "Contract mismatches fail validation. Rust core is experimental, not a published installer.",
+  },
+  {
     name: "audit:docs-primitives",
     script: "scripts/validation/audit-docs-primitives.mjs",
     coverage: "app/(docs) .tsx",
@@ -84,7 +95,7 @@ export default function AuditChainPage() {
         <p className="text-sm font-medium text-muted-foreground">Operator</p>
         <h1 className="text-3xl font-bold tracking-tight">Audit Chain</h1>
         <p className="text-base text-muted-foreground">
-          Four CI guards enforce rr conventions across the catalog. All run
+          CI guards enforce rr conventions across the catalog. All run
           locally via{" "}
           <code className="rounded bg-muted px-1 font-mono text-xs">npm run slices:check</code>{" "}
           and gate every commit + push via{" "}
@@ -108,6 +119,15 @@ npm run audit:convex-features
 npm run audit:docs-primitives
 npm run validate:manifests
 npm run validate:contracts:check
+npm run validate:rust-profile
+
+# Native Rust pilot (requires Cargo)
+cd rust
+cargo fmt --all -- --check
+cargo check --workspace --locked
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+cd ..
 
 # Hooks (auto on commit + push)
 .githooks/pre-commit   # typecheck + contracts + 3 audit gates (~15s)

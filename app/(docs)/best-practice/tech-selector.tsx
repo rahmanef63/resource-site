@@ -24,15 +24,15 @@ export function TechSelector({
         <div>
           <h2 id="technology-profile-title" className="text-sm font-semibold">Technology profile</h2>
           <p className="text-xs text-muted-foreground">
-            Pick one frontend; Convex is additive. Docs + prompt update together.
+            Pick one frontend; Convex and experimental Rust core are additive. Docs + prompt update together.
           </p>
         </div>
         <span className="text-[11px] text-muted-foreground">
-          Official docs reviewed {BEST_PRACTICE_DOCS_REVIEWED}
+          Existing web profiles reviewed {BEST_PRACTICE_DOCS_REVIEWED}; Rust baseline is experimental
         </span>
       </div>
 
-      <div className="grid gap-2 sm:grid-cols-3" aria-label="Best practice technology tabs">
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4" aria-label="Best practice technology tabs">
         {(["nextjs", "svelte"] as FrontendTechId[]).map((id) => (
           <TechButton
             key={id}
@@ -45,6 +45,11 @@ export function TechSelector({
           id="convex"
           active={selection.convex}
           onClick={() => onChange({ ...selection, convex: !selection.convex })}
+        />
+        <TechButton
+          id="rust"
+          active={Boolean(selection.rust)}
+          onClick={() => onChange({ ...selection, rust: !selection.rust })}
         />
       </div>
 
@@ -64,7 +69,7 @@ function TechButton({
   active,
   onClick,
 }: {
-  id: "nextjs" | "svelte" | "convex";
+  id: "nextjs" | "svelte" | "convex" | "rust";
   active: boolean;
   onClick: () => void;
 }) {
