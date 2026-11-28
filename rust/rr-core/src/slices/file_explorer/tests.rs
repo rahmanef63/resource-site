@@ -17,7 +17,9 @@ fn lists_direct_children_and_parent() {
 #[test]
 fn rejects_invalid_paths() {
     let fs = FileExplorer::default();
-    for path in ["../x", "/../x", "/a/./b", "/a//b", "/a/", "C:/x", "/a\\b", "/a\0b"] {
+    for path in [
+        "../x", "/../x", "/a/./b", "/a//b", "/a/", "C:/x", "/a\\b", "/a\0b",
+    ] {
         assert_eq!(fs.list(path), Err(ExplorerError::InvalidPath));
     }
 }

@@ -46,7 +46,7 @@ bounded I/O, a capability-based filesystem design and integration tests.
 1. Validate the pilot.
 2. Extend the existing registry and manifests with backend implementation
    metadata; keep the generated CLI/MCP/Builder surfaces in sync.
-3. Add profile selection to Best Practice and generated AI prompts, with
-   compatibility regression tests for all current profiles.
+3. Verify the experimental Best Practice selector and generated AI prompts
+   with compatibility regression tests for all current profiles.
 4. Add copy installer and integration tests, then transport adapters.
 5. Release only after CI, package compatibility and docs checks pass.

@@ -41,12 +41,7 @@ fn parent(path: &str) -> Option<&str> {
 
 impl FileExplorer {
     /// Seed metadata, not filesystem contents. Duplicate nodes cannot be replaced.
-    pub fn seed(
-        &mut self,
-        path: &str,
-        kind: EntryKind,
-        size: u64,
-    ) -> Result<(), ExplorerError> {
+    pub fn seed(&mut self, path: &str, kind: EntryKind, size: u64) -> Result<(), ExplorerError> {
         let path = validate(path)?;
         if self.nodes.contains_key(path) {
             return Err(ExplorerError::AlreadyExists);

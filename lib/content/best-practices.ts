@@ -166,6 +166,38 @@ export const BEST_PRACTICES: BestPracticeSection[] = [
     ],
   },
   {
+    id: "rust-core",
+    title: "Rust backend/core (experimental)",
+    appliesTo: ["rust"],
+    rules: [
+      {
+        title: "Safe boundaries",
+        tier: "P0",
+        rule: "Validate untrusted inputs, authenticate and authorize protected operations at transport boundaries, bound I/O and resource use, and never expose unrestricted host filesystem access. Prefer safe Rust and forbid unsafe in the reusable core.",
+      },
+      {
+        title: "Module-first vertical slices",
+        tier: "P1",
+        rule: "Use src/slices/<slug>/ with private model/service/adapter modules and narrow public re-exports through mod.rs. Promote to a workspace crate only when independent distribution or stricter dependency isolation is needed. Handlers remain thin.",
+      },
+      {
+        title: "One canonical feature contract",
+        tier: "P1",
+        rule: "Reference the existing slice.json contract from Rust implementation metadata; advertise only implemented capabilities. Do not confuse backend implementations with frontend frameworks. Rust pilot is manual-copy only; CLI and MCP distribution are not yet supported.",
+      },
+      {
+        title: "Native Rust reuse",
+        tier: "P1",
+        rule: "Use explicit Cargo dependencies and public APIs. Copy source when customization is needed; prefer reusable versioned crates for stable shared logic. Keep configuration typed and avoid unnecessary dynamic dispatch.",
+      },
+      {
+        title: "Rust quality gates",
+        tier: "P2",
+        rule: "Run cargo fmt --all -- --check, cargo check --workspace --locked, cargo clippy --workspace --all-targets --locked -- -D warnings, and cargo test --workspace --locked. Review cohesive files over 200 LOC; audit external dependencies before release.",
+      },
+    ],
+  },
+  {
     id: "dynamic-pages",
     title: "Dynamic pages & route composition",
     tier: "P1",

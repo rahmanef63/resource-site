@@ -5,12 +5,13 @@
 // dated snapshot, not an evergreen claim; refresh this file when the docs are
 // reviewed again.
 
-export type BestPracticeTechId = "nextjs" | "svelte" | "convex";
+export type BestPracticeTechId = "nextjs" | "svelte" | "convex" | "rust";
 export type FrontendTechId = "nextjs" | "svelte";
 
 export type BestPracticeSelection = {
   frontend: FrontendTechId;
   convex: boolean;
+  rust?: boolean;
 };
 
 export type BestPracticeTech = {
@@ -68,6 +69,18 @@ export const BEST_PRACTICE_TECHS: Record<BestPracticeTechId, BestPracticeTech> =
         },
       ],
     },
+    rust: {
+      id: "rust",
+      label: "Rust (experimental)",
+      version: "1.85+ (minimum)",
+      summary: "Native backend/core vertical slices; manual pilot distribution",
+      companions: ["Cargo workspace", "rustfmt", "Clippy"],
+      docs: [
+        { label: "Rust modules", url: "https://doc.rust-lang.org/book/ch07-00-managing-growing-projects-with-packages-crates-and-modules.html" },
+        { label: "Cargo workspaces", url: "https://doc.rust-lang.org/cargo/reference/workspaces.html" },
+        { label: "Clippy", url: "https://doc.rust-lang.org/clippy/" },
+      ],
+    },
     convex: {
       id: "convex",
       label: "Convex",
@@ -101,15 +114,16 @@ export const DEFAULT_BEST_PRACTICE_SELECTION: BestPracticeSelection = {
 export function activeBestPracticeTechs(
   selection: BestPracticeSelection,
 ): BestPracticeTechId[] {
-  return selection.convex
-    ? [selection.frontend, "convex"]
-    : [selection.frontend];
+  const active: BestPracticeTechId[] = [selection.frontend];
+  if (selection.convex) active.push("convex");
+  if (selection.rust) active.push("rust");
+  return active;
 }
 
 export function bestPracticeSelectionKey(
   selection: BestPracticeSelection,
 ): string {
-  return `${selection.frontend}${selection.convex ? "+convex" : ""}`;
+  return `${selection.frontend}${selection.convex ? "+convex" : ""}${selection.rust ? "+rust" : ""}`;
 }
 
 export function appliesToSelection(
