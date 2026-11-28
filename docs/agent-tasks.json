@@ -1,0 +1,544 @@
+{
+  "schemaVersion": 1,
+  "project": "Manef Resource",
+  "baseline": {
+    "rustPilotPR": 61,
+    "governancePR": 63,
+    "optionalHistoricalPR": 62,
+    "mode": "resource-only-pr",
+    "authorizedRepository": "rahmanef63/resource-site",
+    "consumerAdoption": "blocked-until-explicit-authorization-after-release"
+  },
+  "tasks": [
+    {
+      "id": "RR-001",
+      "priority": "P0",
+      "track": "baseline",
+      "role": "integrator",
+      "effort": "high",
+      "dependsOn": [],
+      "writePaths": [
+        "docs/agent-workflow.md"
+      ],
+      "description": "Verify current Resource main and review Rust pilot #61 and governance #63. Record exact accepted baselines and CI evidence. Historical #62 is optional maintenance, not a blocker; no downstream comparisons or branch-wide reconciliation.",
+      "acceptance": "Resource-only baseline accepted, CI evidence and exact SHA recorded; no downstream repository touched.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-002",
+      "priority": "P0",
+      "track": "baseline",
+      "role": "security-review",
+      "effort": "high",
+      "dependsOn": [],
+      "writePaths": [
+        "docs/security-review.md"
+      ],
+      "description": "Audit auth, filesystem, input/transport bounds, secrets and dependency provenance for proposed changes; no production access.",
+      "acceptance": "Threat model and negative-case checklist; blockers linked to exact files and commits.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-003",
+      "priority": "P1",
+      "track": "baseline",
+      "role": "contract-owner",
+      "effort": "high",
+      "dependsOn": [
+        "RR-001"
+      ],
+      "writePaths": [
+        "docs/slice.schema.json",
+        "docs/slice.manifest.schema.json",
+        "packages/cli/lib/load-contract.mjs"
+      ],
+      "description": "Verify real schema paths first. Design additive backend implementation descriptors for Rust with canonical slug/version and capability subset; no frontend framework masquerade.",
+      "acceptance": "Old manifests pass unchanged; schema fixtures accept Rust descriptor and reject invalid paths, capabilities and versions.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-004",
+      "priority": "P1",
+      "track": "baseline",
+      "role": "qa",
+      "effort": "medium",
+      "dependsOn": [
+        "RR-001"
+      ],
+      "writePaths": [
+        "tests/agent-baseline.test.ts"
+      ],
+      "description": "Capture pre-change web/CLI/MCP fixture baseline and record existing known failures.",
+      "acceptance": "Reproducible commands, fixture hashes and CI report; no silent baseline downgrades.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-005",
+      "priority": "P1",
+      "track": "rust-core",
+      "role": "rust-engineer",
+      "effort": "high",
+      "dependsOn": [
+        "RR-003"
+      ],
+      "writePaths": [
+        "rust/Cargo.toml",
+        "rust/Cargo.lock",
+        "rust/rr-core/Cargo.toml",
+        "rust/rr-core/src/lib.rs",
+        "rust/rr-core/src/slices/mod.rs"
+      ],
+      "description": "Reconcile Rust workspace from #61, minimum compiler and stable CI; module-first defaults and optional crate boundaries.",
+      "acceptance": "cargo fmt/check/clippy/test locked pass; existing JS build does not need Cargo.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-006",
+      "priority": "P0",
+      "track": "rust-core",
+      "role": "rust-security",
+      "effort": "high",
+      "dependsOn": [
+        "RR-002",
+        "RR-005"
+      ],
+      "writePaths": [
+        "rust/rr-core/src/slices/file_explorer/"
+      ],
+      "description": "Verify read-only virtual File Explorer pilot; test traversal, control characters, bounds and malformed paths. Keep host access and mutation outside pilot.",
+      "acceptance": "Unit tests cover direct children, errors, no host access; no unsafe or unbounded public I/O.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-007",
+      "priority": "P1",
+      "track": "rust-core",
+      "role": "rust-engineer",
+      "effort": "medium",
+      "dependsOn": [
+        "RR-005"
+      ],
+      "writePaths": [
+        "rust/templates/"
+      ],
+      "description": "Create native module-first template and optional workspace-crate example using minimal dependencies; documented public API.",
+      "acceptance": "Clean standalone examples compile; no dummy runtime APIs or implicit auth bypass.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-008",
+      "priority": "P1",
+      "track": "registry",
+      "role": "registry-owner",
+      "effort": "high",
+      "dependsOn": [
+        "RR-003"
+      ],
+      "writePaths": [
+        "scripts/features/",
+        "lib/content/slices.ts"
+      ],
+      "description": "Extend canonical catalog generation with backend capabilities, explicit status and paths; regenerate only through canonical generators.",
+      "acceptance": "Generated drift checks pass; no duplicate feature IDs or false parity.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-009",
+      "priority": "P1",
+      "track": "registry",
+      "role": "cli-engineer",
+      "effort": "high",
+      "dependsOn": [
+        "RR-003",
+        "RR-007",
+        "RR-008"
+      ],
+      "writePaths": [
+        "packages/cli/bin/",
+        "packages/cli/lib/"
+      ],
+      "description": "Implement explicit backend Rust selection and safe copy into consumer workspace; preserve Next/Svelte CLI; reject unsupported capability combinations.",
+      "acceptance": "Init/add/list/info tests cover old behavior plus Rust; dry-run and rollback, never overwrite consumer-owned files silently.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-010",
+      "priority": "P1",
+      "track": "registry",
+      "role": "mcp-engineer",
+      "effort": "medium",
+      "dependsOn": [
+        "RR-008",
+        "RR-009"
+      ],
+      "writePaths": [
+        "packages/mcp/"
+      ],
+      "description": "Expose backend implementation/status using existing canonical manifest and bounded MCP tools/resources; sync packaged runtime.",
+      "acceptance": "MCP listing/info parity, validation and npm package contents tests; no write without explicit authorization.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-011",
+      "priority": "P1",
+      "track": "web",
+      "role": "frontend-engineer",
+      "effort": "medium",
+      "dependsOn": [
+        "RR-003"
+      ],
+      "writePaths": [
+        "app/(docs)/best-practice/",
+        "lib/content/best-practice-techs.ts",
+        "lib/content/best-practices.ts",
+        "lib/content/best-practices-prompt.ts"
+      ],
+      "description": "Reconcile #61 Rust selector, documentation and generated agent prompt; support all additive combinations without changing old defaults.",
+      "acceptance": "Eight combinations render and prompt matches filtered rules; keyboard and mobile checks; official docs links valid.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-012",
+      "priority": "P1",
+      "track": "web",
+      "role": "frontend-engineer",
+      "effort": "medium",
+      "dependsOn": [
+        "RR-008",
+        "RR-009"
+      ],
+      "writePaths": [
+        "app/(docs)/build/",
+        "lib/build/"
+      ],
+      "description": "Update bundle builder and compatibility matrix; show explicit backend capability and experimental limitations.",
+      "acceptance": "Generated commands match CLI; incompatible choices blocked; existing Next/Svelte options unchanged.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-013",
+      "priority": "P1",
+      "track": "web",
+      "role": "catalog-engineer",
+      "effort": "medium",
+      "dependsOn": [
+        "RR-008"
+      ],
+      "writePaths": [
+        "app/(docs)/slices/"
+      ],
+      "description": "Show available backend/core implementations and unsupported features in catalog; no invented Rust preview.",
+      "acceptance": "Catalog builds and links to canonical metadata; experimental label accurate.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-014",
+      "priority": "P0",
+      "track": "adapters",
+      "role": "security-architect",
+      "effort": "high",
+      "dependsOn": [
+        "RR-002",
+        "RR-003",
+        "RR-006"
+      ],
+      "writePaths": [
+        "docs/rust-transport-contract.md"
+      ],
+      "description": "Define versioned HTTP/IPC DTOs, authz, bounded input/output, error mapping, tenant/root policy and capability constraints; no OS gateway yet.",
+      "acceptance": "Security-reviewed contract and negative-case fixtures before enabling any host operation.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-015",
+      "priority": "P1",
+      "track": "adapters",
+      "role": "rust-engineer",
+      "effort": "high",
+      "dependsOn": [
+        "RR-014"
+      ],
+      "writePaths": [
+        "rust/rr-core/src/slices/file_explorer/"
+      ],
+      "description": "Implement only approved virtual transport adapter as separate module, typed DTO mapping; expose read-only capabilities.",
+      "acceptance": "Contract tests verify actual response shape, bounded input and no host filesystem access.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-016",
+      "priority": "P1",
+      "track": "adapters",
+      "role": "typescript-engineer",
+      "effort": "high",
+      "dependsOn": [
+        "RR-014"
+      ],
+      "writePaths": [
+        "frontend/slices/file-explorer/adapter/"
+      ],
+      "description": "Wire optional Rust read-only adapter to existing FileExplorerAdapter contract without breaking mock/live/Convex.",
+      "acceptance": "Tests for mock/live regression and unsupported mutations; no advertised writes.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-017",
+      "priority": "P1",
+      "track": "adapters",
+      "role": "svelte-engineer",
+      "effort": "medium",
+      "dependsOn": [
+        "RR-016"
+      ],
+      "writePaths": [
+        "frontend/slices/file-explorer-svelte/"
+      ],
+      "description": "Verify native Svelte consumption of portable adapter; only change necessary boundaries.",
+      "acceptance": "Svelte compile/check and browser evidence; no React deps.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-018",
+      "priority": "P1",
+      "track": "audit",
+      "role": "audit-engineer",
+      "effort": "high",
+      "dependsOn": [
+        "RR-003",
+        "RR-005"
+      ],
+      "writePaths": [
+        "scripts/validation/"
+      ],
+      "description": "Add Rust descriptor validation, import boundary checks, generated consistency and failure behavior; retain existing audit conventions.",
+      "acceptance": "Positive and negative fixtures fail closed; no skipped checks reported as pass.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-019",
+      "priority": "P1",
+      "track": "audit",
+      "role": "ci-engineer",
+      "effort": "medium",
+      "dependsOn": [
+        "RR-005",
+        "RR-018"
+      ],
+      "writePaths": [
+        ".github/workflows/",
+        "package.json"
+      ],
+      "description": "Wire native fmt/check/clippy/test stable and MSRV, lockfile and dependency security audit where applicable; preserve web CI.",
+      "acceptance": "Clean Linux CI and web regression pass; explicitly report skipped platform/security gates.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-020",
+      "priority": "P1",
+      "track": "audit",
+      "role": "qa",
+      "effort": "medium",
+      "dependsOn": [
+        "RR-011",
+        "RR-018"
+      ],
+      "writePaths": [
+        "tests/best-practice-rust.test.ts",
+        "tests/rust-contract.test.ts"
+      ],
+      "description": "Add selector/prompt regression, manifest contract fixtures and fail-closed tests.",
+      "acceptance": "Old and new profile matrix tests run under existing Vitest runner.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-021",
+      "priority": "P1",
+      "track": "docs",
+      "role": "technical-writer",
+      "effort": "medium",
+      "dependsOn": [
+        "RR-003",
+        "RR-005"
+      ],
+      "writePaths": [
+        "docs/rust-vertical-slices.md",
+        "rust/README.md",
+        "README.md"
+      ],
+      "description": "Document Rust profile, copy/own policy, examples, limitations and install status; keep claims evidence-based.",
+      "acceptance": "Docs commands validated; no unsupported parity, publish or deployment claims.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-022",
+      "priority": "P1",
+      "track": "docs",
+      "role": "docs-engineer",
+      "effort": "medium",
+      "dependsOn": [
+        "RR-018"
+      ],
+      "writePaths": [
+        "app/(docs)/audit-chain/"
+      ],
+      "description": "Replace stale audit coverage claims where feasible with generated/clearly dated evidence; explain new Rust gate.",
+      "acceptance": "No static claims presented as current test results; page builds.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-023",
+      "priority": "P1",
+      "track": "qa",
+      "role": "independent-qa",
+      "effort": "high",
+      "dependsOn": [
+        "RR-009",
+        "RR-010",
+        "RR-011",
+        "RR-012",
+        "RR-013",
+        "RR-015",
+        "RR-016",
+        "RR-017",
+        "RR-019",
+        "RR-020",
+        "RR-021",
+        "RR-022",
+        "RR-029",
+        "RR-028"
+      ],
+      "writePaths": [
+        "docs/qa/rust-release-evidence.md"
+      ],
+      "description": "Run clean-checkout matrix: Next/Svelte scaffold, CLI package, MCP, catalog, browser mobile/desktop and Rust native; record exact commit/run. Include the complete applicability matrix and a clean SvelteKit + Rust scaffold with real frontend-to-backend fixtures.",
+      "acceptance": "All required gates green or explicit blockers; evidence paths/links and reproducible commands; independent review.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-024",
+      "priority": "P0",
+      "track": "release",
+      "role": "integrator",
+      "effort": "high",
+      "dependsOn": [
+        "RR-023"
+      ],
+      "writePaths": [
+        "docs/agent-release.md"
+      ],
+      "description": "Integrate accepted PRs in dependency order with fresh main and no conflicts; verify staging and exact deploy revision if authorized.",
+      "acceptance": "No merge of red/conflicting/untested changes; rollback reference; npm OTP publish remains owner action. Resource release readiness only; no consumer rollout.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-025",
+      "priority": "P1",
+      "track": "foundation",
+      "role": "architecture-review",
+      "effort": "high",
+      "dependsOn": [
+        "RR-003",
+        "RR-026"
+      ],
+      "writePaths": [
+        "docs/rust-slice-roadmap.md"
+      ],
+      "description": "Classify every catalog slice by Svelte renderer applicability and Rust core/backend applicability; prioritize missing capabilities, security and reuse. Define per-slice child task template and sequencing.",
+      "acceptance": "Every discovered canonical slice has a reasoned applicability record and required child-task scope; UI-only slices need no fake Rust implementation.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-026",
+      "priority": "P1",
+      "track": "baseline",
+      "role": "catalog-auditor",
+      "effort": "medium",
+      "dependsOn": [
+        "RR-001"
+      ],
+      "writePaths": [
+        "docs/svelte-rust-coverage.json"
+      ],
+      "description": "Inventory all actual canonical slices from current generated registry; record Next/Svelte status, Rust applicability, dependencies, contract and test evidence. Distinguish unknown, not-applicable, missing and verified.",
+      "acceptance": "Every current canonical slug covered exactly once; generated catalog count matches; no assumed parity.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-027",
+      "priority": "P1",
+      "track": "starter",
+      "role": "svelte-engineer",
+      "effort": "high",
+      "dependsOn": [
+        "RR-003",
+        "RR-004"
+      ],
+      "writePaths": [
+        "template-svelte/",
+        "docs/svelte-starter-verification.md"
+      ],
+      "description": "Resolve actual maintained Svelte starter path before editing; ensure clean credential-free bootstrap, native Svelte 5, typed lazy registry, thin routes, backend interface and optional features.",
+      "acceptance": "Clean Bun install/check/build/test; browser mobile and desktop smoke; document exact canonical path and update claim if different.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-028",
+      "priority": "P1",
+      "track": "starter",
+      "role": "fullstack-engineer",
+      "effort": "high",
+      "dependsOn": [
+        "RR-007",
+        "RR-009",
+        "RR-015",
+        "RR-016",
+        "RR-017",
+        "RR-027"
+      ],
+      "writePaths": [
+        "rust/templates/hybrid/",
+        "docs/svelte-rust-starter.md"
+      ],
+      "description": "Build a native SvelteKit + Rust starter fixture with typed transport, Cargo/Bun separation, safe sample feature, local dev and production build instructions. Confirm template path with integrator; RR-007 owns parent path and must be accepted first.",
+      "acceptance": "Clean scaffold boots without credentials, browser reads Rust pilot via bounded authenticated/authorized boundary where required, no direct host access; independent builds and integration test.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-029",
+      "priority": "P1",
+      "track": "coverage",
+      "role": "integrator",
+      "effort": "high",
+      "dependsOn": [
+        "RR-025",
+        "RR-028",
+        "RR-010",
+        "RR-012",
+        "RR-013"
+      ],
+      "writePaths": [
+        "docs/svelte-rust-coverage.json",
+        "docs/qa/catalog-parity.md"
+      ],
+      "description": "Generate per-slice implementation child tasks from RR-025 and RR-026 for every missing applicable Svelte or Rust capability. Require exact non-overlapping write scopes, dependencies and tests before assignment; integrate and independently verify all required child tasks before closing this gate.",
+      "acceptance": "All applicable catalog capabilities verified or explicitly excluded by owner; no missing/unknown statuses in approved release scope; CLI/MCP and catalog report truthful status. No consumer migration.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-030",
+      "priority": "P1",
+      "track": "adoption-guide",
+      "role": "technical-writer",
+      "effort": "medium",
+      "dependsOn": [
+        "RR-024"
+      ],
+      "writePaths": [
+        "docs/consumer-adoption.md"
+      ],
+      "description": "Document how other repositories can later adopt the stable Svelte + Rust profile, version pinning, migration prerequisites, rollback and compatibility. Documentation only in Resource.",
+      "acceptance": "Guide references verified RR release and includes separate authorization gate; no external repository changes.",
+      "status": "pending"
+    }
+  ]
+}

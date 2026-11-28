@@ -1,0 +1,5 @@
+---
+description: Manef Resource binding development workflow
+alwaysApply: true
+---
+Read AGENTS.md, CLAUDE.md and docs/agent-workflow.md. Claim a task before editing. Follow the canonical architecture, exclusive write paths, evidence and PR gates. Never weaken P0 safety.
