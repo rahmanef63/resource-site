@@ -3,8 +3,11 @@
   "project": "Manef Resource",
   "baseline": {
     "rustPilotPR": 61,
-    "migrationPR": 62,
-    "mode": "pr-only"
+    "governancePR": 63,
+    "optionalHistoricalPR": 62,
+    "mode": "resource-only-pr",
+    "authorizedRepository": "rahmanef63/resource-site",
+    "consumerAdoption": "blocked-until-explicit-authorization-after-release"
   },
   "tasks": [
     {
@@ -17,8 +20,8 @@
       "writePaths": [
         "docs/agent-workflow.md"
       ],
-      "description": "Reconcile existing PRs #61 and #62 and record immutable SHAs, CI outcomes, conflict list and owner-approved disposition. Identify unrelated-history branches; inventory only, no forced merge.",
-      "acceptance": "PR #61 Rust and #62 migration reviewed independently; no branch rewritten; every branch has recorded disposition.",
+      "description": "Verify current Resource main and review Rust pilot #61 and governance #63. Record exact accepted baselines and CI evidence. Historical #62 is optional maintenance, not a blocker; no downstream comparisons or branch-wide reconciliation.",
+      "acceptance": "Resource-only baseline accepted, CI evidence and exact SHA recorded; no downstream repository touched.",
       "status": "pending"
     },
     {
@@ -400,12 +403,14 @@
         "RR-019",
         "RR-020",
         "RR-021",
-        "RR-022"
+        "RR-022",
+        "RR-029",
+        "RR-028"
       ],
       "writePaths": [
         "docs/qa/rust-release-evidence.md"
       ],
-      "description": "Run clean-checkout matrix: Next/Svelte scaffold, CLI package, MCP, catalog, browser mobile/desktop and Rust native; record exact commit/run.",
+      "description": "Run clean-checkout matrix: Next/Svelte scaffold, CLI package, MCP, catalog, browser mobile/desktop and Rust native; record exact commit/run. Include the complete applicability matrix and a clean SvelteKit + Rust scaffold with real frontend-to-backend fixtures.",
       "acceptance": "All required gates green or explicit blockers; evidence paths/links and reproducible commands; independent review.",
       "status": "pending"
     },
@@ -422,23 +427,117 @@
         "docs/agent-release.md"
       ],
       "description": "Integrate accepted PRs in dependency order with fresh main and no conflicts; verify staging and exact deploy revision if authorized.",
-      "acceptance": "No merge of red/conflicting/untested changes; rollback reference; npm OTP publish remains owner action.",
+      "acceptance": "No merge of red/conflicting/untested changes; rollback reference; npm OTP publish remains owner action. Resource release readiness only; no consumer rollout.",
       "status": "pending"
     },
     {
       "id": "RR-025",
       "priority": "P1",
-      "track": "expansion",
+      "track": "foundation",
       "role": "architecture-review",
       "effort": "high",
       "dependsOn": [
-        "RR-024"
+        "RR-003",
+        "RR-026"
       ],
       "writePaths": [
         "docs/rust-slice-roadmap.md"
       ],
-      "description": "Inventory catalog capabilities and prioritize Rust core pilots (MCP, monitoring, process management); score portability and safety before each feature.",
-      "acceptance": "Per-slice contracts, owner/path, dependencies, fixtures and measurable acceptance; no blanket conversion.",
+      "description": "Classify every catalog slice by Svelte renderer applicability and Rust core/backend applicability; prioritize missing capabilities, security and reuse. Define per-slice child task template and sequencing.",
+      "acceptance": "Every discovered canonical slice has a reasoned applicability record and required child-task scope; UI-only slices need no fake Rust implementation.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-026",
+      "priority": "P1",
+      "track": "baseline",
+      "role": "catalog-auditor",
+      "effort": "medium",
+      "dependsOn": [
+        "RR-001"
+      ],
+      "writePaths": [
+        "docs/svelte-rust-coverage.json"
+      ],
+      "description": "Inventory all actual canonical slices from current generated registry; record Next/Svelte status, Rust applicability, dependencies, contract and test evidence. Distinguish unknown, not-applicable, missing and verified.",
+      "acceptance": "Every current canonical slug covered exactly once; generated catalog count matches; no assumed parity.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-027",
+      "priority": "P1",
+      "track": "starter",
+      "role": "svelte-engineer",
+      "effort": "high",
+      "dependsOn": [
+        "RR-003",
+        "RR-004"
+      ],
+      "writePaths": [
+        "template-svelte/",
+        "docs/svelte-starter-verification.md"
+      ],
+      "description": "Resolve actual maintained Svelte starter path before editing; ensure clean credential-free bootstrap, native Svelte 5, typed lazy registry, thin routes, backend interface and optional features.",
+      "acceptance": "Clean Bun install/check/build/test; browser mobile and desktop smoke; document exact canonical path and update claim if different.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-028",
+      "priority": "P1",
+      "track": "starter",
+      "role": "fullstack-engineer",
+      "effort": "high",
+      "dependsOn": [
+        "RR-007",
+        "RR-009",
+        "RR-015",
+        "RR-016",
+        "RR-017",
+        "RR-027"
+      ],
+      "writePaths": [
+        "rust/templates/hybrid/",
+        "docs/svelte-rust-starter.md"
+      ],
+      "description": "Build a native SvelteKit + Rust starter fixture with typed transport, Cargo/Bun separation, safe sample feature, local dev and production build instructions. Confirm template path with integrator; RR-007 owns parent path and must be accepted first.",
+      "acceptance": "Clean scaffold boots without credentials, browser reads Rust pilot via bounded authenticated/authorized boundary where required, no direct host access; independent builds and integration test.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-029",
+      "priority": "P1",
+      "track": "coverage",
+      "role": "integrator",
+      "effort": "high",
+      "dependsOn": [
+        "RR-025",
+        "RR-028",
+        "RR-010",
+        "RR-012",
+        "RR-013"
+      ],
+      "writePaths": [
+        "docs/svelte-rust-coverage.json",
+        "docs/qa/catalog-parity.md"
+      ],
+      "description": "Generate per-slice implementation child tasks from RR-025 and RR-026 for every missing applicable Svelte or Rust capability. Require exact non-overlapping write scopes, dependencies and tests before assignment; integrate and independently verify all required child tasks before closing this gate.",
+      "acceptance": "All applicable catalog capabilities verified or explicitly excluded by owner; no missing/unknown statuses in approved release scope; CLI/MCP and catalog report truthful status. No consumer migration.",
+      "status": "pending"
+    },
+    {
+      "id": "RR-030",
+      "priority": "P1",
+      "track": "adoption-guide",
+      "role": "technical-writer",
+      "effort": "medium",
+      "dependsOn": [
+        "RR-024"
+      ],
+      "writePaths": [
+        "docs/consumer-adoption.md"
+      ],
+      "description": "Document how other repositories can later adopt the stable Svelte + Rust profile, version pinning, migration prerequisites, rollback and compatibility. Documentation only in Resource.",
+      "acceptance": "Guide references verified RR release and includes separate authorization gate; no external repository changes.",
       "status": "pending"
     }
   ]
