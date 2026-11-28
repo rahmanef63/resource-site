@@ -50,8 +50,9 @@
     "**/*.d.ts",
     ".next/types/**/*.ts"
   ],
-  "exclude": [
+    "exclude": [
     "node_modules",
+
     "**/*.legacy",
     "archive",
     "frontend/slices/notion/app-fragments"

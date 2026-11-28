@@ -40,6 +40,7 @@
     "modify:slice": "node scripts/features/modify-slice.mjs",
     "manifest:sync": "node packages/cli/scripts/gen-manifest.mjs",
     "test": "NODE_ENV=test vitest run",
+    "ci:local": "node scripts/ci-local.mjs",
     "test:watch": "NODE_ENV=test vitest",
     "e2e": "npm run build && playwright test",
     "e2e:only": "playwright test",
@@ -49,7 +50,8 @@
     "shots:capture": "node scripts/capture-shots.mjs",
     "deploy:convex": "node scripts/deploy-convex-functions.mjs",
     "mcp:runtime:sync": "node packages/mcp/scripts/sync-runtime.mjs",
-    "mcp:runtime:check": "node packages/mcp/scripts/sync-runtime.mjs --check"
+    "mcp:runtime:check": "node packages/mcp/scripts/sync-runtime.mjs --check",
+    "security:audit": "node scripts/security-audit.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.81",
@@ -98,7 +100,7 @@
     "lucide-react": "^1.16.0",
     "mermaid": "^11.15.0",
     "midtrans-client": "^1.4.3",
-    "next": "^16.3.4",
+    "next": "^16.4.3",
     "next-themes": "^0.4.6",
     "radix-ui": "^1.4.3",
     "rahman-shared": "^0.2.0",
@@ -116,12 +118,12 @@
     "tailwind-merge": "^3.5.0",
     "tailwindcss-animate": "^1.0.7",
     "vaul": "^1.1.2",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.5",
     "@lucide/svelte": "^1.46.0",
-    "@next/eslint-plugin-next": "^16.3.4",
+    "@next/eslint-plugin-next": "~16.3.8",
     "@playwright/test": "^1.60.0",
     "@tailwindcss/postcss": "^4.0.0",
     "@tanstack/svelte-table": "^9.2.4",
@@ -135,15 +137,24 @@
     "@vitest/coverage-v8": "^4.1.8",
     "autoprefixer": "^10.5.0",
     "eslint": "^9",
-    "eslint-config-next": "^16.3.4",
+    "eslint-config-next": "~16.3.8",
     "eslint-plugin-react-hooks": "^7.1.1",
     "happy-dom": "^20.9.0",
+    "kleur": "^4.1.5",
     "phosphor-svelte": "^3.1.0",
     "postcss": "^8.5.28",
     "svelte": "^5.57.0",
     "tailwindcss": "^4.0.0",
+    "tiged": "^2.12.7",
     "typescript": "^5.6.0",
     "typescript-eslint": "^8.59.3",
     "vitest": "^4.1.6"
+  },
+  "overrides": {
+    "dompurify": "^3.4.17",
+    "follow-redirects": "^1.16.1",
+    "@imgly/background-removal": {
+      "zod": "^4.6.7"
+    }
   }
 }

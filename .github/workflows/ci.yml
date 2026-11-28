@@ -2,6 +2,19 @@ name: CI
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    # Docs-only changes cannot break typecheck/lint/test/slices/build.
+    # If these checks become *required* in branch protection, a filtered-out
+    # run leaves the PR "pending" forever — see .github/workflows/README.md.
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  push:
+    # Deliberately UNFILTERED: main is the deploy source of truth, so every
+    # merge gets a full gate even when it only touched docs.
+    branches: [main]
+
 permissions:
   contents: read
 
@@ -41,6 +54,11 @@ jobs:
       - name: install
         run: npm ci --legacy-peer-deps --no-audit --no-fund
 
+      # Root tests invoke CLI subprocesses, which import the CLI package's
+      # own dependencies (for example kleur).
+      - name: install CLI test dependencies
+        run: npm ci --prefix packages/cli --no-audit --no-fund
+
       - name: typecheck
         run: npm run typecheck
 
@@ -62,7 +80,7 @@ jobs:
           NEXT_TELEMETRY_DISABLED: "1"
 
   template-base-typecheck:
-    name: typecheck (template-base copy-source)
+    name: typecheck + lint (template-base copy-source)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -79,6 +97,8 @@ jobs:
         run: npm ci --legacy-peer-deps --no-audit --no-fund
       - name: typecheck
         run: npx tsc --noEmit
+      - name: lint
+        run: npm run lint
 
   cli-prepublish:
     name: CLI prepublish gate
@@ -111,8 +131,8 @@ jobs:
         with:
           node-version: "22"
       - run: npm install --legacy-peer-deps --no-audit --no-fund
-      - name: audit (high)
-        run: npm audit --audit-level=high --omit=dev
+      - name: audit (high, documented allowlist)
+        run: node scripts/security-audit.mjs
       - name: audit cli (high)
         working-directory: packages/cli
         run: npm install --no-audit --no-fund && npm audit --audit-level=high --omit=dev
