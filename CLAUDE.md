@@ -1,5 +1,7 @@
 # CLAUDE.md — Rahman Resources (rr)
 
+> Read [AGENTS.md](AGENTS.md) first. Its provider-neutral P0 safety and coordination rules apply to every contributor. This file retains the RR-specific architecture and operator contract; consult [agent workflow](docs/agent-workflow.md) for claims and task dependency gates.
+
 > Vision: pola **shadcn** untuk slice. Consumer run `npx resources add <name>`,
 > file di-copy ke `slices/<name>/` (vertical slice, owned by consumer).
 > Tidak ada npm dependency runtime. Tidak ada framework lock-in. Consumer bebas
