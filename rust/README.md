@@ -42,4 +42,8 @@ cargo test --workspace --locked
 Run cargo audit after installing cargo-audit before a production release with
 external dependencies. This pilot has no external Cargo dependencies.
 
+From the repository root, run `npm run validate:rust-profile` to check the
+canonical contract reference and capability subset. This check is also in
+`slices:check` and does not require installing a Rust toolchain.
+
 See [Rust vertical slice best practice](../docs/rust-vertical-slices.md).
