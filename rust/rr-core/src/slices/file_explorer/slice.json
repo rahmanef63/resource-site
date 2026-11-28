@@ -1,0 +1,12 @@
+{
+  "slug": "file-explorer",
+  "implementation": "rust-core",
+  "status": "experimental",
+  "canonicalContract": "frontend/slices/file-explorer/slice.json",
+  "provides": [
+    "file-explorer.list"
+  ],
+  "transport": "none",
+  "storage": "virtual-memory",
+  "hostFilesystem": false
+}
