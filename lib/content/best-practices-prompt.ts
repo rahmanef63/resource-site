@@ -45,13 +45,16 @@ export function buildBestPracticesPrompt(
   const packageProtocol =
     selection.frontend === "svelte"
       ? "Use the repository-pinned Bun toolchain (starter baseline: bun@1.4.2, engines >=1.4.2 <2): bun install / bun add / bunx / bun run. Commit one bun.lock; do not create npm, pnpm, or yarn lockfiles."
-      : "Respect the repository's committed package manager and lockfile; do not introduce a second package manager.";
+      : "Respect the repository's committed JavaScript package manager and lockfile; do not introduce a second JavaScript package manager.";
   const svelteGuard =
     selection.frontend === "svelte"
       ? "\nSvelte guard: all new Svelte code uses Svelte 5 Runes and modern event/snippet syntax. No new `$:`, `export let`, `on:click`, `createEventDispatcher`, or `<slot>`."
       : "";
   const convexGuard = selection.convex
     ? "\nConvex guard: registered functions validate args + returns; private reads/writes authenticate and authorize server-side; growing reads are indexed and bounded/paginated; generated API/data-model types stay canonical."
+    : "";
+  const rustGuard = selection.rust
+    ? "\nRust guard: Rust is an experimental backend/core target, not a frontend renderer. Keep Cargo workspace/lockfile separate from JS tooling. Run native Rust quality gates and verify transport contracts; do not claim CLI/MCP installation or full parity for a partial pilot."
     : "";
   const svelteStarterContract =
     selection.frontend === "svelte"
@@ -63,12 +66,12 @@ export function buildBestPracticesPrompt(
 # Active technology profile
 
 ${profile}
-Docs reviewed: ${BEST_PRACTICE_DOCS_REVIEWED}
+Existing web profiles reviewed: ${BEST_PRACTICE_DOCS_REVIEWED}
 
 Official references used by this profile:
 ${docs}
 
-${packageProtocol}${svelteGuard}${convexGuard}${svelteStarterContract}
+${packageProtocol}${svelteGuard}${convexGuard}${svelteStarterContract}${rustGuard}
 
 Architecture invariant: consumer feature code lives in ROOT \`slices/<slug>/\` vertical slices. Route/page files are thin adapters. Repeated page families use one dynamic \`[slug]\` route backed by a typed registry/data SSOT. Preserve DRY + SSOT; never create compatibility placeholder files just to keep obsolete imports alive.
 

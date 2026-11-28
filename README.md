@@ -54,6 +54,10 @@ npx rahman-resources@latest add example-slice --framework svelte-sveltekit
 
 Cross-platform — macOS / Linux / Windows PowerShell + WSL.
 
+## Experimental Rust backend/core profile
+
+See [Rust vertical slice architecture](docs/rust-vertical-slices.md) and the [native pilot workspace](rust/README.md). Existing frontend CLI and MCP distributions are unchanged; Rust is currently manual-copy only.
+
 ## Dev (this repo, for contributors)
 
 ```bash

@@ -1,0 +1,22 @@
+{
+  "id": "rust-core",
+  "status": "experimental",
+  "role": "backend-core",
+  "language": "rust",
+  "edition": "2021",
+  "minimumRustVersion": "1.85",
+  "packageManager": "cargo",
+  "workspace": "rust/Cargo.toml",
+  "defaultLayout": "module",
+  "optionalLayout": "workspace-crate",
+  "slices": [
+    "file-explorer"
+  ],
+  "qualityGates": [
+    "cargo fmt --all -- --check",
+    "cargo check --workspace --locked",
+    "cargo clippy --workspace --all-targets --locked -- -D warnings",
+    "cargo test --workspace --locked"
+  ],
+  "securityAudit": "cargo audit (optional installed tool; required before production release with external dependencies)"
+}
