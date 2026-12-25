@@ -3,6 +3,19 @@
 ## Scope and release objective
 Work only in rahmanef63/resource-site. The release objective is a documented, tested, reusable SvelteKit + Rust profile with native frontend/backend implementations where applicable, a clean scaffold, CLI/MCP distribution and a verified catalog coverage matrix. Existing Next.js remains supported. No downstream repository synchronization, comparison, PR, migration or deployment is part of this program. Consumer adoption requires a later explicit request. Use in-repository fixtures and temporary clean projects for acceptance tests.
 
+## RR-001 reviewed baseline
+
+The integration base is `rahmanef63/resource-site` at [`e5c5a9b3e1629b86d4b2b8a2325bdab77019406a`](https://github.com/rahmanef63/resource-site/commit/e5c5a9b3e1629b86d4b2b8a2325bdab77019406a). [Claim #65](https://github.com/rahmanef63/resource-site/issues/65) covers only this review. Production deployment, feature work and consumer adoption require separate evidence and authorization.
+
+| Input | Review and evidence |
+| --- | --- |
+| [Rust pilot #61](https://github.com/rahmanef63/resource-site/pull/61) merged at `3dbd33f0c03d1e9cf01e9ede2dfd9c5e27b488d6` | The [Rust job](https://github.com/rahmanef63/resource-site/actions/runs/46153138727) passed. The [web gate](https://github.com/rahmanef63/resource-site/actions/runs/46153138706) on this historical merge was cancelled. Use the later combined baseline for web verification. |
+| [Governance #63](https://github.com/rahmanef63/resource-site/pull/63) merged at `e5c5a9b3e1629b86d4b2b8a2325bdab77019406a` | All eight checks on the combined commit passed, including [task validation](https://github.com/rahmanef63/resource-site/actions/runs/46153433910), [web and CLI checks](https://github.com/rahmanef63/resource-site/actions/runs/46153433928) and [Rust verification](https://github.com/rahmanef63/resource-site/actions/runs/46153433973). |
+
+The experimental [Rust profile](../rust/profile.json) exposes only `file-explorer.list` against virtual memory. Its [implementation descriptor](../rust/rr-core/src/slices/file_explorer/slice.json) references the [canonical slice](../frontend/slices/file-explorer/slice.json). The profile has no transport or host filesystem access. The existing Next.js runtime and SvelteKit distribution remain supported.
+
+To reproduce the baseline review, run `node scripts/validation/validate-agent-tasks.mjs` and `node scripts/validation/validate-rust-profile.mjs` from the repository root. At this revision the checks cover 30 task definitions and one Rust implementation. The GitHub claim records active ownership. An independent P0 reviewer must confirm the evidence before dependent work begins.
+
 ## Canonical records
 - AGENTS.md: binding common policy; CLAUDE.md: existing RR-specific conventions.
 - agent-tasks.json: versioned planned backlog (IDs, priorities, roles, write scopes, dependencies, acceptance); status here is planning status, not a live claim system.
