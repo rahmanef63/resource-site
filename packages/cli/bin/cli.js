@@ -18,7 +18,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import kleur from "kleur";
-import tiged from "tiged";
+
+import { checkMetadata, writeSubtree } from "../lib/git-output.mjs";
+import { fetchGitSource, fetchGitPlan } from "../lib/git-fetch.mjs";
 
 import {
   readRr,
@@ -36,7 +38,6 @@ import { runUpdate as runUpdate3Way } from "./update.mjs";
 import { runMigrate } from "./migrate.mjs";
 import { augmentConsumerEnv } from "../lib/env-augment.mjs";
 import { hasConvexGenerated, writeConvexFallback } from "../lib/convex-fallback.mjs";
-import { pullRawFile } from "../lib/raw-file.mjs";
 import {
   addDependenciesSpec,
   detectPackageManager,
@@ -167,7 +168,8 @@ ${kleur.bold("Add flags:")}
                           /preview/<slug> URLs — only useful for parallel demo of multiple templates)
   --with-shadcn-all       same as init flag
   --strict                enforce strict compose pre-flight (uncontracted/env-missing → blocker)
-  --force                 skip compose pre-flight entirely
+  --force                 skip compose checks only (keeps file protection)
+  --replace-files         replace conflicting slice and shared files after review
 
 ${kleur.bold("Examples:")}
   npx rr init my-app
@@ -543,6 +545,14 @@ async function runAdd(rest) {
   }
   const target = path.resolve(process.cwd(), targetArg);
 
+  if (flags["dry-run"] && kind !== "slice") {
+    throw new Error("The add --dry-run option supports slices only.");
+  }
+  checkMetadata(path.join(target, "rr.json"));
+  if (kind === "slice" && entry.env?.length && !flags["dry-run"]) {
+    checkMetadata(path.join(target, ".env.example"));
+  }
+
   // ── Pre-flight compose check (Phase B). Skipped with --force. ───────────
   // Only run when the target has an rr.json — fresh dirs / non-rr consumers
   // have no state to check against.
@@ -597,7 +607,10 @@ async function runAdd(rest) {
       ...(framework ? ["--framework", framework] : []),
       ...(packageManager ? ["--package-manager", packageManager] : []),
       ...(flags["dry-run"] ? ["--dry-run"] : []),
+      ...(flags["no-install"] ? ["--no-install"] : []),
+      ...(flags["replace-files"] === true ? ["--replace-files"] : []),
     ]);
+    if (flags["dry-run"]) return;
     // Augment consumer .env.example with this slice's env requirements.
     // Idempotent — re-running `add` does not duplicate entries.
     try {
@@ -622,11 +635,23 @@ async function runAdd(rest) {
  */
 async function runUpdate(rest) {
   // Bidirectional sync via 3-way merge engine (Phase D). The legacy
-  // raw-tiged re-pull path is reachable via `update --legacy <slug>` for
+  // direct Git re-pull path is reachable via `update --legacy <slug>` for
   // back-compat with older docs that piggybacked on `runLift`.
   const { positional, flags } = parseFlags(rest);
   if (flags.legacy) {
-    const [slug, targetArg = "."] = positional;
+    const [slug, positionalTarget] = positional;
+    if (positional.length > 2 || (flags.target && positionalTarget)) {
+      throw new Error("Specify one legacy update target.");
+    }
+    const values = ["target", "framework", "variant", "package-manager"];
+    for (const key of Object.keys(flags)) {
+      if (values.includes(key)) {
+        if (typeof flags[key] !== "string" || !flags[key].trim()) throw new Error("Missing --" + key + " value.");
+      } else if (!["legacy", "dry-run", "no-install", "replace-files"].includes(key)) {
+        throw new Error("Unsupported legacy update option: --" + key);
+      }
+    }
+    const targetArg = flags.target ?? positionalTarget ?? ".";
     if (!slug) {
       console.error(kleur.red("Missing slug. Usage: rahman-resources update <slug> [--apply] [--json]"));
       process.exit(1);
@@ -639,9 +664,16 @@ async function runUpdate(rest) {
       process.exit(1);
     }
     console.log(kleur.bold(`\n→ (legacy) Re-pulling ${kleur.cyan(entry.slug)} into ${kleur.dim(targetArg)}\n`));
-    const liftArgs = [`rahman:${entry.slug}`];
-    if (targetArg !== ".") liftArgs.push("--target", targetArg);
-    if (flags["dry-run"]) liftArgs.push("--dry-run");
+    if (flags.variant && !(entry.variants?.items ?? []).some(v => v.id === flags.variant)) {
+      throw new Error("Unknown legacy update variant.");
+    }
+    const liftArgs = [`rahman:${entry.slug}`, "--target", targetArg];
+    for (const key of ["framework", "variant", "package-manager"]) {
+      if (flags[key]) liftArgs.push("--" + key, flags[key]);
+    }
+    for (const key of ["dry-run", "no-install", "replace-files"]) {
+      if (flags[key] === true) liftArgs.push("--" + key);
+    }
     return runLift(liftArgs);
   }
   return runUpdate3Way(rest);
@@ -774,7 +806,7 @@ async function maybeRunShadcnAdd(t, target, all, pmOverride) {
   console.log(kleur.bold(`\n→ Installing shadcn components ${all ? "(--all)" : `(${list.length})`}\n`));
   console.log(kleur.dim(`  ${list.join(" ")}\n`));
   try {
-    await runPackageExecutor(pm, "shadcn@latest", ["add", ...list, "--yes", "--overwrite"], target);
+    await runPackageExecutor(pm, "shadcn@latest", ["add", ...list, "--yes"], target);
   } catch (err) {
     console.log(kleur.yellow(`  ⚠ shadcn add failed (${err.message}). Run manually: ${packageExecutor(pm)} shadcn@latest add ${list.join(" ")}`));
   }
@@ -914,11 +946,19 @@ function addRecipe(t) {
 
 // ─── add-skill ────────────────────────────────────────────────────────────
 
-async function runAddSkill([slug, targetArg = "."]) {
+async function runAddSkill(rest) {
+  const { positional, flags } = parseFlags(rest);
+  const [slug, dir] = positional;
+  if (positional.length > 2 || (dir && flags.target) || flags.target === true ||
+      Object.keys(flags).some(key => key !== "target")) {
+    throw new Error("Specify a skill slug and a single target directory.");
+  }
+  const targetArg = flags.target ?? dir ?? ".";
   if (!slug) throw new Error("Usage: rahman-resources add-skill <slug>");
   const skill = findSkill(slug);
   if (!skill) throw new Error(`Unknown skill: ${slug}. Run 'list skills' to see available.`);
   const target = path.resolve(process.cwd(), targetArg);
+  checkMetadata(path.join(target, "rr.json"));
   await installSkill(slug, target);
 
   if (rrExists(target)) {
@@ -940,17 +980,13 @@ async function installSkill(slug, target) {
   if (skill.source === "anthropics") {
     const source = `${SKILLS_REPO}/${skill.path}`;
     await cloneWithRetry(
-      () => tiged(source, { cache: false, force: true, verbose: false }),
-      dest,
+      () => fetchGitSource(source, dest, { repoUrlOverride: process.env.RR_SKILLS_REPO_URL || undefined }),
       source,
     );
   } else if (skill.source === "rahman") {
     // Future: ship rahman-authored skills inside this repo. For now, scaffold a stub.
-    mkdirSync(dest, { recursive: true });
-    writeFileSync(
-      path.join(dest, "SKILL.md"),
-      `---\nname: ${skill.slug}\ndescription: ${skill.description}\n---\n\n# ${skill.title}\n\nStub — to be filled by rahman-resources kitab.\n`,
-    );
+    const data = Buffer.from(`---\nname: ${skill.slug}\ndescription: ${skill.description}\n---\n\n# ${skill.title}\n\nStub — to be filled by rahman-resources kitab.\n`);
+    writeSubtree(dest, [{ relPath: "SKILL.md", data, mode: "100644" }]);
   } else {
     throw new Error(`Unsupported skill source: ${skill.source}`);
   }
@@ -1183,7 +1219,7 @@ function rewriteSlugInTree(dir, fromSlug, toSlug, newCategory) {
 //
 //   rahman:<slug>            — kitab manifest entry (uses `slices.ts`)
 //   superspace:<sub-path>    — local ~/projects/superspace/<sub-path>
-//   github:<owner>/<repo>/<sub-path>  — arbitrary tiged pull
+//   github:<owner>/<repo>/<sub-path>  — arbitrary Git subtree
 //
 // Flags:
 //   --target <dir>  — destination project root (default cwd)
@@ -1204,6 +1240,7 @@ async function runLift(rest) {
   const parsed = parseLiftSource(src);
   console.log(kleur.bold(`\n→ Lift ${kleur.cyan(src)}${framework ? kleur.blue(` [${framework}]`) : ""}${variant ? kleur.magenta(` :${variant}`) : ""} ${dryRun ? kleur.yellow("(dry-run)") : ""}\n`));
 
+  if (parsed.kind === "rahman" && !dryRun) checkMetadata(path.join(target, "rr.json"));
   const plan = await resolveLiftPlan(parsed, target, variant, framework);
 
   for (const step of plan.steps) {
@@ -1228,32 +1265,26 @@ async function runLift(rest) {
     return;
   }
 
-  for (const step of plan.steps) {
-    process.stdout.write(`\n  pulling ${kleur.dim(step.from)} ... `);
-    if (parsed.kind === "superspace-local") {
-      copyLocalTree(step.localFromAbs, step.toAbs);
-    } else if (parsed.kind === "github") {
-      await pullFromRepo(step.githubRepo, step.githubSubPath, "main", step.toAbs);
-    } else if (step.sharedFile) {
-      await pullRawFile({ repo: REPO, branch: BRANCH, repoPath: step.from, dest: step.toAbs });
-    } else {
-      await pull(step.from, step.toAbs);
+  if (parsed.kind === "rahman") {
+    const source = REPO + "#" + BRANCH;
+    await cloneWithRetry(() => fetchGitPlan({
+      source, steps: plan.steps, target,
+      repoUrlOverride: process.env.RR_SOURCE_REPO_URL || undefined,
+      replaceExisting: flags["replace-files"] === true,
+    }), source);
+  } else {
+    for (const step of plan.steps) {
+      if (parsed.kind === "superspace-local") copyLocalTree(step.localFromAbs, step.toAbs);
+      else await pullFromRepo(step.githubRepo, step.githubSubPath, "main", target);
     }
-    // preview.tsx is the kitab-internal variant-preview harness (VP wave) —
-    // it imports @/shared/preview/* which consumers don't have. Strip it.
-    if (parsed.kind === "rahman") {
-      const previewFile = path.join(step.toAbs, "preview.tsx");
-      if (existsSync(previewFile)) rmSync(previewFile);
-    }
-    console.log(kleur.green("ok"));
   }
 
-  if (plan.npm.length > 0 && hasPackageJson(target)) {
+  if (!flags["no-install"] && plan.npm.length > 0 && hasPackageJson(target)) {
     const pm = detectPM(target, packageManager);
     console.log(kleur.bold(`\n→ Installing ${plan.npm.length} npm dep(s) via ${kleur.cyan(pm)}\n`));
     await runPM(pm, plan.npm, target);
   }
-  if (plan.shadcn.length > 0 && hasPackageJson(target)) {
+  if (!flags["no-install"] && plan.shadcn.length > 0 && hasPackageJson(target)) {
     await maybeRunShadcnAdd({ slug: parsed.slug ?? "lifted", shadcnComponents: plan.shadcn }, target, false, packageManager);
   }
 
@@ -1536,24 +1567,24 @@ async function checkGhInstalled() {
 
 // ─── helpers ──────────────────────────────────────────────────────────────
 
-// tiged surfaces raw git/network errors with no recovery hint. Translate the
+// git fetch surfaces raw network/ref errors with no recovery hint. Translate the
 // common failure modes into actionable messages, and retry once on transient
 // network errors before giving up.
-async function cloneWithRetry(makeEmitter, dest, source) {
+async function cloneWithRetry(runFetch, source) {
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-      await makeEmitter().clone(dest);
+      await runFetch();
       return;
     } catch (err) {
       const msg = String(err?.message ?? err);
-      const transient = /ETIMEDOUT|ECONNRESET|EAI_AGAIN|socket hang up|50[234]/i.test(msg);
+      const transient = /ETIMEDOUT|ECONNRESET|EAI_AGAIN|socket hang up|50[234]|Could not resolve host|Connection reset|Failed to connect/i.test(msg);
       if (transient && attempt === 1) continue; // one silent retry
-      if (/ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ETIMEDOUT|ECONNRESET/i.test(msg)) {
+      if (/ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ETIMEDOUT|ECONNRESET|Could not resolve host|Failed to connect/i.test(msg)) {
         throw new Error(
           `Network error fetching ${source}: ${msg}\n  → check your internet connection and retry.`,
         );
       }
-      if (/could not find|not found|ENOENT|404/i.test(msg)) {
+      if (/could not find|not found|ENOENT|404|couldn't find remote ref/i.test(msg)) {
         throw new Error(
           `Could not fetch ${source}: ${msg}\n  → verify the slug exists (run 'list') and the repo/branch is public.`,
         );
@@ -1566,8 +1597,7 @@ async function cloneWithRetry(makeEmitter, dest, source) {
 async function pull(repoPath, dest) {
   const source = `${REPO}/${repoPath}#${BRANCH}`;
   await cloneWithRetry(
-    () => tiged(source, { cache: false, force: true, verbose: false }),
-    dest,
+    () => fetchGitSource(source, dest, { repoUrlOverride: process.env.RR_SOURCE_REPO_URL || undefined }),
     source,
   );
 }
@@ -1575,8 +1605,9 @@ async function pull(repoPath, dest) {
 async function pullFromRepo(repo, subPath, branch, dest) {
   const source = `${repo}/${subPath}#${branch}`;
   await cloneWithRetry(
-    () => tiged(source, { cache: false, force: true, verbose: false }),
-    dest,
+    () => fetchGitPlan({
+      source, target:dest, steps:[{ from:subPath, toRel:subPath }], includePreview:true,
+    }),
     source,
   );
 }

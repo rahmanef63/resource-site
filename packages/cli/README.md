@@ -2,6 +2,12 @@
 
 Scaffolder + template installer for the [Rahman Resources kitab](https://github.com/rahmanef63/resource-site).
 
+## Installation requirements
+
+Use Node.js 18 or newer and make Git available on your PATH. The CLI reads selected files from a shallow Git snapshot. A slice and its shared files come from the same commit. Git links and symlinks are rejected.
+
+Preview a slice with `npx rahman-resources add appshell --dry-run`. The preview describes the plan without downloading or writing the files. During installation, a conflicting local edit stops the copy. Review your changes and save a backup before using `--replace-files` with `add`, `lift` or `update --legacy` for a Rahman slice. `--force` alone leaves conflicting files untouched.
+
 ## Quick start
 
 Choose framework and package manager independently:
