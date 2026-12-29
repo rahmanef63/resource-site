@@ -9,7 +9,7 @@
 //
 // What it does NOT do:
 //   - Touch rahmanef.com (Rahman's personal site — different deployment)
-//   - Rewrite resource.manef.dev; the legacy Resource host redirects separately.
+//   - Redirect between Resource hosts. Publish a canonical URL during coexistence.
 //   - Rewrite /_next/* (Next.js assets)
 //   - Rewrite /api/* (route handlers stay accessible per subdomain)
 //   - Rewrite /favicon.ico, /robots.txt, /sitemap.xml, /llms.txt
@@ -17,7 +17,7 @@
 // Single source of truth for the subdomain map: lib/content/template-subdomains.ts.
 
 import { NextRequest, NextResponse } from "next/server";
-import { canonicalResourceUrl, legacyResourceRedirect } from "@/lib/site-routing";
+import { canonicalResourceUrl } from "@/lib/site-routing";
 import { resolveDemoSlug, getExternalDemoUrl } from "@/lib/content/template-subdomains";
 import { SESSION_COOKIE, readSession } from "@/lib/admin-auth";
 import manifest from "@/packages/cli/lib/manifest.json";
@@ -42,9 +42,12 @@ const PASSTHROUGH_EXACT = new Set([
 /** Slugs that resolve to a real page. Read from the generated CLI manifest
  *  (not lib/content/slices.ts, which pulls every slice component into the
  *  edge bundle) plus the retired-slug aliases that still redirect. */
-const KNOWN_SLICE_SLUGS = new Set<string>([
-  ...(manifest.slices as { slug: string }[]).map((s) => s.slug),
-  ...Object.keys(aliases as Record<string, string>),
+const sliceSlugs = (manifest.slices as { slug: string }[]).map((s) => s.slug);
+const KNOWN_SLICE_SLUGS = new Set([...sliceSlugs, ...Object.keys(aliases)]);
+// Agent pages support layouts and current slices. Only slice pages resolve retired aliases.
+const KNOWN_AGENT_SLUGS = new Set([
+  ...sliceSlugs,
+  ...(manifest.layouts as { slug: string }[]).map((layout) => layout.slug),
 ]);
 
 /** Under `cacheComponents` a `notFound()` raised inside a page body streams a
@@ -58,9 +61,6 @@ function rewriteNotFound(request: NextRequest): NextResponse {
 }
 
 export default function proxy(request: NextRequest) {
-  const legacyTarget = legacyResourceRedirect(request.nextUrl);
-  if (legacyTarget) return NextResponse.redirect(legacyTarget, 308);
-
   const host = request.headers.get("host");
   const slug = resolveDemoSlug(host);
   const resourcePath = request.nextUrl.pathname;
@@ -86,7 +86,7 @@ export default function proxy(request: NextRequest) {
     const sliceMatch = /^\/slices\/([^/]+)\/?$/.exec(resourcePath);
     if (sliceMatch && !KNOWN_SLICE_SLUGS.has(sliceMatch[1])) return rewriteNotFound(request);
     const agentMatch = /^\/agents\/([^/]+)\/?$/.exec(resourcePath);
-    if (agentMatch && !KNOWN_SLICE_SLUGS.has(agentMatch[1])) return rewriteNotFound(request);
+    if (agentMatch && !KNOWN_AGENT_SLUGS.has(agentMatch[1])) return rewriteNotFound(request);
     if (/^\/(?:slices|agents)\/.+\/.+$/.test(resourcePath)) {
       // Nested paths under a detail route never exist.
       return rewriteNotFound(request);

@@ -9,6 +9,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
   const now = new Date();
   const staticUrls = ["", "/docs", "/tour", "/installation", "/architecture", "/stack", "/directory", "/slices", "/build", "/best-practice", "/audit-chain", "/agents", "/mcp", "/control-room", "/changelog"];
+  for (const act of ["ai", "content", "marketing", "media", "os-appshell", "platform"]) {
+    staticUrls.push("/tour/" + act);
+  }
   const fromStatic = staticUrls.map((p) => ({ url: `${site.url}${p}`, lastModified: now }));
   const fromLayouts = layouts
     .filter((l) => !isHidden(l.slug))
@@ -19,5 +22,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const fromSlices = slices
     .filter((s) => !isHidden(s.slug))
     .map((s) => ({ url: `${site.url}/slices/${s.slug}`, lastModified: now }));
-  return [...fromStatic, ...fromLayouts, ...fromRecipes, ...fromSlices];
+  const prompts = [...new Set([...slices, ...layouts].map((entry) => entry.slug))]
+    .filter((slug) => !isHidden(slug))
+    .map((slug) => ({ url: site.url + "/agents/" + slug, lastModified: now }));
+  return [...fromStatic, ...fromLayouts, ...fromRecipes, ...fromSlices, ...prompts];
 }

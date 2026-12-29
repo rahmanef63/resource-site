@@ -1,10 +1,9 @@
-# Manef Resource
+# Rahman Resources
 
-Resource is a product of [Manef](https://manef.dev), created by Rahman Fakhru.
-Canonical product URL: https://resource.manef.dev.
+[Rahman Resources](https://resource.rahmanef.com) is the reusable slice catalog by Rahman Fakhru.
 The existing repository and the published `rahman-resources`, `resources`, and
 `rahman-resources-mcp` package identities are retained for compatibility.
-Migration procedure and verification: [docs/manef-migration.md](docs/manef-migration.md).
+The former Manef domain remains accessible during migration. The [previous migration notes](docs/manef-migration.md) document that earlier transition.
 
 ---
 
