@@ -29,11 +29,11 @@ function scaffold() {
   return { project: path.join(root, "my-app"), r };
 }
 
-// The end-to-end case spawns the real CLI, which imports kleur + tiged.
-// Both are declared in the root devDependencies, so a normal `npm ci` makes
+// The end-to-end case spawns the real CLI, which imports kleur.
+// It is declared in the root devDependencies, so a normal `npm ci` makes
 // this run; the guard stays so a partial install skips loudly instead of
 // failing with a misleading ERR_MODULE_NOT_FOUND.
-const CLI_DEPS_PRESENT = ["kleur", "tiged"].every((dep) =>
+const CLI_DEPS_PRESENT = ["kleur"].every((dep) =>
   [path.resolve(__dirname, "../node_modules", dep), path.resolve(__dirname, "../../../node_modules", dep)].some(existsSync),
 );
 

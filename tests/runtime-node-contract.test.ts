@@ -9,7 +9,11 @@ describe("production Node runtime contract", () => {
   it("uses Node 22 for both site build and runner because patched sanitize-html requires it", () => {
     const bases = [...dockerfile.matchAll(/^FROM node:(\d+)-alpine(?: AS \w+)?$/gm)].map((match) => Number(match[1]));
     expect(bases).toEqual([22, 22]);
-    expect(sanitize.version).toBe("2.17.7");
+    const manifest = JSON.parse(readFileSync("package.json", "utf8"));
+    const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
+    expect(sanitize.version).toBe("2.19.0");
+    expect(manifest.dependencies["sanitize-html"]).toBe(sanitize.version);
+    expect(lock.packages["node_modules/sanitize-html"].version).toBe(sanitize.version);
     expect(sanitize.engines?.node).toContain(">=22.12.0");
   });
 
