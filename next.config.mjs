@@ -129,7 +129,9 @@ const nextConfig = {
       { source: "/recipes/rbac-roles", destination: "/slices/rbac-roles", permanent: true },
       { source: "/recipes/admin-panel", destination: "/slices/admin-panel", permanent: true },
       { source: "/recipes/event-tracking", destination: "/slices/event-tracking", permanent: true },
-      { source: "/recipes/theme-preset-switcher", destination: "/slices/theme-preset-switcher", permanent: true },
+      { source: "/recipes/theme-preset-switcher", destination: "/slices/theme-presets", permanent: true },
+      // Old permanent recipe redirects can be cached by browsers.
+      { source: "/slices/theme-preset-switcher", destination: "/slices/theme-presets", permanent: true },
       { source: "/recipes/icon-picker", destination: "/slices/icon-picker", permanent: true },
       { source: "/recipes/contact-form-resend", destination: "/slices/contact-form-resend", permanent: true },
       // Notion sub-features → catalog
