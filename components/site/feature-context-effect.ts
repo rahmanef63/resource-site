@@ -60,10 +60,14 @@ export function useManifestEffect(
       return;
     }
 
-    // New page — reset to manifest defaults, BUT preserve activeTab
-    // when the new manifest exposes a tab with the same id.
+    // Only honor a Code deep link when entering a slice that exposes it.
+    // Re-rendering the same manifest must not undo a subsequent tab click.
     if (manifest.tabs && manifest.tabs.length > 0) {
+      const openCode = manifest.id?.startsWith("slice:") &&
+        new URLSearchParams(window.location.search).get("tab") === "code" &&
+        manifest.tabs.some((tab) => tab.id === "code");
       setActiveTab((cur) => {
+        if (openCode) return "code";
         if (cur && manifest.tabs!.find((t) => t.id === cur)) return cur;
         return manifest.defaultTab ?? manifest.tabs![0].id;
       });

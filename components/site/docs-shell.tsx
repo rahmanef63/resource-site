@@ -34,6 +34,9 @@ function DocsShellInner({ children }: { children: React.ReactNode }) {
   // in the mobile center header. Snap back to "center" on every navigation
   // so tapping a sidebar link always reveals the new page.
   const pathname = usePathname();
+  // The catalog registers its manifest after hydration. Start at its final
+  // width so a card cannot move between pointer down and pointer up.
+  const wide = pathname === "/slices" || manifest?.wide;
   const [mobileView, setMobileView] = React.useState<"left" | "center">("center");
   React.useEffect(() => {
     setMobileView("center");
@@ -63,7 +66,7 @@ function DocsShellInner({ children }: { children: React.ReactNode }) {
             {activeRender ? activeRender() : null}
           </div>
         </>
-      ) : manifest?.wide ? (
+      ) : wide ? (
         <div className="w-full flex-1 overflow-auto px-4 py-6 sm:px-6 sm:py-8 lg:px-8">{children}</div>
       ) : (
         <div className="mx-auto w-full max-w-4xl flex-1 overflow-auto px-4 py-6 sm:px-6 sm:py-8 lg:px-8">{children}</div>

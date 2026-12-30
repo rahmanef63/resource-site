@@ -74,7 +74,7 @@ export function FeatureBar() {
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/30 px-3 py-2">
-      <div className="flex items-center gap-0.5 rounded-md border bg-background p-0.5">
+      <div className="flex max-w-full flex-wrap items-center gap-0.5 rounded-md border bg-background p-0.5">
         {tabs.map((t) => {
           const Icon = t.icon;
           const on = activeTab === t.id;
@@ -85,7 +85,7 @@ export function FeatureBar() {
               aria-pressed={on}
               onClick={() => setActiveTab(t.id)}
               className={cn(
-                "inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:h-8",
+                "inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors sm:px-3 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:h-8",
                 on
                   ? "bg-accent text-foreground"
                   : "text-muted-foreground hover:text-foreground",

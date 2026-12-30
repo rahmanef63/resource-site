@@ -19,9 +19,12 @@ test("slices catalog lists slices and links to detail", async ({ page }) => {
   ).toBeVisible();
   const appshell = page.locator('a[href="/slices/appshell"]').first();
   await expect(appshell).toBeVisible();
+  // Click as soon as the link appears. A hydration-time grid reflow used to lose this click.
   await appshell.click();
   await expect(page).toHaveURL(/\/slices\/appshell$/);
-  await expect(page.getByText(/Desktop \+ Mobile OS Shell/i).first()).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: /Desktop \+ Mobile OS Shell/i }),
+  ).toBeVisible();
 });
 
 test("tour index renders hero + the six-Act rail", async ({ page }) => {
