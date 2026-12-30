@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
+import { ChevronLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { ThreeColumnLayoutAdvanced } from "@/components/previews/three-column/ThreeColumnLayout";
 import { MobileMenuDrawer } from "@/features/dashboard-shell";
 import { DocsSidebar } from "./docs-sidebar";
@@ -34,6 +36,10 @@ function DocsShellInner({ children }: { children: React.ReactNode }) {
   // in the mobile center header. Snap back to "center" on every navigation
   // so tapping a sidebar link always reveals the new page.
   const pathname = usePathname();
+  // The catalog registers its manifest after hydration. Start at its final
+  // width so a card cannot move between pointer down and pointer up.
+  const catalog = pathname === "/slices";
+  const wide = catalog || manifest?.wide;
   const [mobileView, setMobileView] = React.useState<"left" | "center">("center");
   React.useEffect(() => {
     setMobileView("center");
@@ -54,7 +60,21 @@ function DocsShellInner({ children }: { children: React.ReactNode }) {
     : null;
 
   const center = (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex h-full min-h-0 flex-col" data-catalog-center={catalog || undefined}>
+      {catalog && (
+        <div className="flex shrink-0 items-center gap-3 border-b bg-muted/30 px-2 py-2 md:hidden">
+          <Button
+            aria-label="Open docs menu"
+            aria-expanded={menuOpen}
+            aria-haspopup="dialog"
+            variant="ghost" size="icon" className="size-9 touch-manipulation"
+            onClick={() => setMenuOpen(true)}
+          >
+            <ChevronLeft className="size-5" />
+          </Button>
+          <span className="font-semibold">Main Content</span>
+        </div>
+      )}
       {hasTabs ? (
         <>
           {children}
@@ -63,7 +83,7 @@ function DocsShellInner({ children }: { children: React.ReactNode }) {
             {activeRender ? activeRender() : null}
           </div>
         </>
-      ) : manifest?.wide ? (
+      ) : wide ? (
         <div className="w-full flex-1 overflow-auto px-4 py-6 sm:px-6 sm:py-8 lg:px-8">{children}</div>
       ) : (
         <div className="mx-auto w-full max-w-4xl flex-1 overflow-auto px-4 py-6 sm:px-6 sm:py-8 lg:px-8">{children}</div>
@@ -93,7 +113,13 @@ function DocsShellInner({ children }: { children: React.ReactNode }) {
         pathname={pathname ?? "/"}
         title="Docs"
       />
+      {/* On phones, switching to the stacked tree after first paint remounts
+          the entire catalog and loses an in-progress click and scroll position.
+          Keep one center tree and use CSS for its side panels on this route. */}
       <ThreeColumnLayoutAdvanced
+        key={catalog ? "catalog" : "docs"}
+        stackAt={catalog ? 0 : undefined}
+        collapseLeftAt={catalog ? 0 : undefined}
         left={<DocsSidebar />}
         center={center}
         right={right}
@@ -112,7 +138,9 @@ function DocsShellInner({ children }: { children: React.ReactNode }) {
         persistState
         storageKey="docs-shell-v1"
         tone="layout"
-        className="h-full"
+        className={catalog
+          ? "h-full max-md:[&>:not(:has([data-catalog-center]))]:hidden"
+          : "h-full"}
       />
     </div>
   );

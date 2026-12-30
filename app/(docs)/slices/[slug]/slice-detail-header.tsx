@@ -40,9 +40,9 @@ export function SliceDetailHeader({
 }) {
   const demoUrl = getDemoUrl(slice.slug);
   return (
-    <header className="flex flex-col items-start justify-between gap-2 border-b bg-background/60 px-4 py-3 sm:flex-row sm:items-center">
-      <div className="min-w-0">
-        <div className="mb-1 flex items-center gap-1.5">
+    <header className="flex max-h-[40svh] min-w-0 shrink-0 flex-col items-start overflow-y-auto justify-between gap-2 border-b bg-background/60 px-4 py-3 sm:flex-row sm:items-center">
+      <div className="min-w-0 max-w-full shrink-0 sm:shrink">
+        <div className="mb-1 flex flex-wrap items-center gap-1.5">
           <Link
             href="/slices"
             className="inline-flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground"
@@ -74,12 +74,12 @@ export function SliceDetailHeader({
           )}
           <RecentlyUpdatedBadge slug={slice.slug} kind="slice" />
         </div>
-        <h1 className="flex items-center gap-2 truncate text-lg font-semibold tracking-tight">
-          <Layers className="size-4 shrink-0 text-muted-foreground" />
-          {slice.title}
+        <h1 className="flex items-start gap-2 text-base font-semibold leading-snug tracking-tight sm:text-lg">
+          <Layers className="mt-1 size-4 shrink-0 text-muted-foreground" />
+          <span className="min-w-0 [overflow-wrap:anywhere]">{slice.title}</span>
         </h1>
       </div>
-      <div className="flex items-center gap-1">
+      <div className="flex shrink-0 flex-wrap items-center gap-1">
         {demoUrl && (
           <Button asChild variant="outline" size="sm" className="hidden gap-1.5 text-xs sm:inline-flex">
             <Link href={demoUrl} target="_blank" rel="noopener noreferrer">
