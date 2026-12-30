@@ -47,3 +47,28 @@ test("the retired theme link opens Code once and respects subsequent clicks", as
   await page.goto("/slices/theme-presets?tab=unknown");
   await expect(preview).toHaveAttribute("aria-pressed", "true");
 });
+
+test("phone catalog opens AppShell on the first click", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/slices");
+  await page.locator('a[href="/slices/appshell"]').first().click();
+  await expect(page).toHaveURL(/\/slices\/appshell$/);
+  await expect(page.getByRole("heading", { level: 1, name: /Desktop \+ Mobile OS Shell/i }))
+    .toBeVisible();
+});
+
+test("phone catalog keeps the docs drawer and desktop sidebar", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/slices");
+  const menu = page.getByRole("button", { name: "Open docs menu" });
+  const sidebar = page.locator('[aria-label="Docs"][data-collapsed]');
+  await expect(sidebar).toBeHidden();
+  await menu.click();
+  const dialog = page.getByRole("dialog", { name: "Docs" });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await page.setViewportSize({ width: 1366, height: 840 });
+  await expect(menu).toBeHidden();
+  await expect(sidebar).toBeVisible();
+});
