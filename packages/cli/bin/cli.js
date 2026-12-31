@@ -13,7 +13,7 @@
 
 import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
+import { existsSync, lstatSync, realpathSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -63,12 +63,23 @@ const KINDS = /** @type {const} */ (["slice", "layout", "recipe", "feature"]);
 
 const [, , cmd, ...rest] = process.argv;
 
-queueMicrotask(() =>
-  main().catch((err) => {
-    console.error(kleur.red("✖"), err.message ?? err);
-    process.exit(1);
-  }),
-);
+const isDirectRun = (() => {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+  }
+})();
+
+if (isDirectRun) {
+  queueMicrotask(() =>
+    main().catch((err) => {
+      console.error(kleur.red("✖"), err.message ?? err);
+      process.exit(1);
+    }),
+  );
+}
 
 async function main() {
   switch (cmd) {
@@ -376,19 +387,33 @@ function renameStarterFile(name) {
   return name;
 }
 
-function copyStarterTree(src, dest, appName, slug) {
+function assertNoDestinationSymlink(destPath) {
+  const stat = lstatSync(destPath, { throwIfNoEntry: false });
+  if (stat?.isSymbolicLink()) {
+    throw new Error(`Refusing destination symlink: ${destPath}`);
+  }
+}
+
+export function copyStarterTree(src, dest, appName, slug) {
+  assertNoDestinationSymlink(dest);
   mkdirSync(dest, { recursive: true });
   for (const entry of readdirSync(src)) {
     const sFull = path.join(src, entry);
     const dEntry = renameStarterFile(entry);
     const dFull = path.join(dest, dEntry);
-    const stat = statSync(sFull);
+    const stat = lstatSync(sFull);
+    if (stat.isSymbolicLink()) {
+      throw new Error(`Refusing source symlink: ${sFull}`);
+    }
     if (stat.isDirectory()) {
       copyStarterTree(sFull, dFull, appName, slug);
-    } else {
+    } else if (stat.isFile()) {
+      assertNoDestinationSymlink(dFull);
       let body = readFileSync(sFull, "utf8");
       body = body.replaceAll("__APP_NAME__", appName).replaceAll("__APP_SLUG__", slug);
       writeFileSync(dFull, body);
+    } else {
+      throw new Error(`Refusing non-regular starter entry: ${sFull}`);
     }
   }
 }
@@ -1455,12 +1480,19 @@ async function resolveLiftPlan(parsed, target, variant, requestedFramework) {
   return { steps, peers, npm, shadcn, env, framework: selectedFramework };
 }
 
-function copyLocalTree(srcDir, destDir) {
-  const stat = statSync(srcDir);
-  if (!stat.isDirectory()) {
+export function copyLocalTree(srcDir, destDir) {
+  const stat = lstatSync(srcDir);
+  if (stat.isSymbolicLink()) {
+    throw new Error(`Refusing source symlink: ${srcDir}`);
+  }
+  assertNoDestinationSymlink(destDir);
+  if (stat.isFile()) {
     mkdirSync(path.dirname(destDir), { recursive: true });
     writeFileSync(destDir, readFileSync(srcDir));
     return;
+  }
+  if (!stat.isDirectory()) {
+    throw new Error(`Refusing non-regular local entry: ${srcDir}`);
   }
   mkdirSync(destDir, { recursive: true });
   for (const name of readdirSync(srcDir)) {

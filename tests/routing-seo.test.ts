@@ -17,7 +17,7 @@ it("keeps the admin login route out of the index", () => {
   const form = readFileSync("app/admin-login/login-form.tsx", "utf8");
   expect(form.trimStart().startsWith('"use client"')).toBe(true);
   expect(form).toContain('fetch("/api/admin/login"');
-  expect(form).toContain("router.replace(params.get(\"next\") || \"/admin\")");
+  expect(form).toContain('router.replace(sanitizeAdminNext(params.get("next")))');
 });
 
 it("turns unknown detail slugs into 404s rather than not-found titles", () => {

@@ -7,6 +7,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { sanitizeAdminNext } from "@/lib/admin-redirect";
 
 export function LoginForm() {
   const router = useRouter();
@@ -30,7 +31,7 @@ export function LoginForm() {
         const j = await res.json().catch(() => ({}));
         throw new Error(j.error || "Login failed");
       }
-      router.replace(params.get("next") || "/admin");
+      router.replace(sanitizeAdminNext(params.get("next")));
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
