@@ -5,20 +5,40 @@
 // Keyed by IP. Lockout fires when N attempts land in `windowMs`. Lockout
 // duration equals the remaining window. Manual unlock = process restart.
 
-type Bucket = { attempts: number[]; lockedUntil: number };
+type Bucket = { attempts: number[]; lockedUntil: number; lastSeen: number };
 
 const STORE = new Map<string, Bucket>();
+const MAX_STORE_KEYS = 10_000;
+const IP_TOKEN_RE = /^[A-Za-z0-9.:_-]{1,64}$/;
 
 export type RateLimitResult =
   | { ok: true; remaining: number }
   | { ok: false; retryAfterSec: number };
+
+function pruneStore(now: number, windowMs: number): void {
+  for (const [k, b] of STORE) {
+    const active = b.lockedUntil > now || b.attempts.some((t) => now - t < windowMs);
+    if (!active) STORE.delete(k);
+  }
+  if (STORE.size >= MAX_STORE_KEYS) {
+    const oldest = [...STORE.entries()].sort((a, b) => a[1].lastSeen - b[1].lastSeen);
+    const dropCount = Math.max(1, Math.floor(MAX_STORE_KEYS / 10));
+    for (let i = 0; i < dropCount && i < oldest.length; i++) {
+      STORE.delete(oldest[i][0]);
+    }
+  }
+}
 
 export function rateLimit(
   key: string,
   opts: { limit: number; windowMs: number },
 ): RateLimitResult {
   const now = Date.now();
-  const bucket = STORE.get(key) ?? { attempts: [], lockedUntil: 0 };
+  if (!STORE.has(key) && STORE.size >= MAX_STORE_KEYS) {
+    pruneStore(now, opts.windowMs);
+  }
+  const bucket = STORE.get(key) ?? { attempts: [], lockedUntil: 0, lastSeen: now };
+  bucket.lastSeen = now;
 
   if (bucket.lockedUntil > now) {
     return { ok: false, retryAfterSec: Math.ceil((bucket.lockedUntil - now) / 1000) };
@@ -41,17 +61,30 @@ export function resetRateLimit(key: string): void {
   STORE.delete(key);
 }
 
+function sanitizeIpToken(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed || !IP_TOKEN_RE.test(trimmed)) return null;
+  return trimmed;
+}
+
 export function extractIp(req: Request): string {
-  // Traefik sets X-Real-IP and APPENDS the connecting peer to X-Forwarded-For.
-  // The leftmost XFF entry is client-supplied and forgeable (rotate it per
-  // request → lockout never trips), so trust X-Real-IP first, else the
-  // RIGHTMOST XFF hop — the one our proxy wrote.
-  const realIp = req.headers.get("x-real-ip");
-  if (realIp) return realIp.trim();
+  // Traefik overwrites X-Real-IP and appends the connecting peer to the
+  // rightmost X-Forwarded-For hop. Prefer that sanitized hop so a client
+  // cannot rotate the limiter key with a forged CF-Connecting-IP on the
+  // current Dokploy path. Use CF-Connecting-IP only when X-Real-IP is
+  // absent. Reject malformed, multi-value, whitespace, or control tokens.
+  const realIp = sanitizeIpToken(req.headers.get("x-real-ip"));
+  if (realIp) return realIp;
+
+  const cfIp = sanitizeIpToken(req.headers.get("cf-connecting-ip"));
+  if (cfIp) return cfIp;
+
   const xff = req.headers.get("x-forwarded-for");
   if (xff) {
     const parts = xff.split(",");
-    return parts[parts.length - 1]?.trim() || "unknown";
+    const rightmost = sanitizeIpToken(parts[parts.length - 1]);
+    if (rightmost) return rightmost;
   }
   return "unknown";
 }

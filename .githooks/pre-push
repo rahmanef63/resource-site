@@ -12,6 +12,11 @@ set -e
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 
+# Git exports repository variables into hooks. Nested fixture git commands
+# must not inherit them, or they rewrite this checkout instead of the temp repo.
+unset GIT_DIR GIT_COMMON_DIR GIT_WORK_TREE GIT_INDEX_FILE
+unset GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE GIT_PREFIX
+
 echo "→ pre-push: audit:slices + audit:templates + audit:file-size + audit:convex-features"
 npm run audit:slices --silent
 npm run audit:templates --silent
