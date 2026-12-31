@@ -18,20 +18,8 @@ fn lists_direct_children_and_parent() {
 fn rejects_invalid_paths_and_control_characters() {
     let mut fs = FileExplorer::default();
     for path in [
-        "",
-        "../x",
-        "/../x",
-        "/a/./b",
-        "/a//b",
-        "/a/",
-        "C:/x",
-        "/a\\b",
-        "/a\0b",
-        "/a\nb",
-        "/a\rb",
-        "/a\tb",
-        "/a\x1fb",
-        "/a\x7fb",
+        "", "../x", "/../x", "/a/./b", "/a//b", "/a/", "C:/x", "/a\\b", "/a\0b", "/a\nb", "/a\rb",
+        "/a\tb", "/a\x1fb", "/a\x7fb",
     ] {
         assert_eq!(fs.list(path), Err(ExplorerError::InvalidPath));
         assert_eq!(

@@ -28,10 +28,7 @@ fn validate(path: &str) -> Result<&str, ExplorerError> {
     if path == "/" {
         return Ok(path);
     }
-    if !path.starts_with('/')
-        || path.contains(['\\', ':'])
-        || path.chars().any(char::is_control)
-    {
+    if !path.starts_with('/') || path.contains(['\\', ':']) || path.chars().any(char::is_control) {
         return Err(ExplorerError::InvalidPath);
     }
     let mut depth = 0usize;
