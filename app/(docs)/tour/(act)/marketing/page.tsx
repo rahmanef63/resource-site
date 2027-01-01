@@ -6,14 +6,19 @@ import {
   SliceShowcase,
   type ShowcaseSlice,
 } from "@/components/site/tour/slice-showcase";
+import { JsonLd } from "@/components/site/json-ld";
+import { buildPageMetadata, collectionPageJsonLd } from "@/lib/seo";
 
 const ACT_ID = "marketing";
 
-export const metadata = {
-  title: "Act I — Marketing | Grand Tour",
+const seo = {
+  path: "/tour/marketing",
+  title: "Marketing slices — Grand Tour Act I",
   description:
-    "The whole landing page in slices — hero/feature/pricing/FAQ sections, testimonials, services, marketing chrome, scroll motion, theme presets, SEO, and the onboarding + contact flow — each mounted live with its add recipe.",
+    "Landing-page slices for hero, pricing, FAQ, testimonials, marketing chrome, motion, theme presets, SEO, onboarding, and contact forms — previewed live.",
 };
+
+export const metadata = buildPageMetadata(seo);
 
 /**
  * Curated marketing STORY over Act I's slices, read top-to-bottom like a real
@@ -91,6 +96,13 @@ export default function MarketingActPage() {
 
   return (
     <>
+      <JsonLd
+        data={collectionPageJsonLd({
+          ...seo,
+          crumb: act.title,
+          parents: [{ name: "Grand Tour", path: "/tour" }],
+        })}
+      />
       <ActHeader act={act} prev={prev} next={next} />
 
       {sections.map((section) => (

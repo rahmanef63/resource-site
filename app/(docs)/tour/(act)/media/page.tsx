@@ -10,15 +10,20 @@ import {
 import { LazySliceMount } from "@/components/site/tour/lazy-slice-mount";
 import { CopyButton } from "@/components/site/copy-button";
 import { Badge } from "@/components/ui/badge";
+import { JsonLd } from "@/components/site/json-ld";
+import { buildPageMetadata, collectionPageJsonLd } from "@/lib/seo";
 
 // Folder name MUST equal the act id so /tour/media resolves (mirror os-appshell).
 const ACT_ID = "media";
 
-export const metadata = {
-  title: "Act III — Media | Grand Tour",
+const seo = {
+  path: "/tour/media",
+  title: "Media editor slices — Grand Tour Act III",
   description:
-    "Create and view rich media in the browser: the layered image editor with 1-click background removal, the video-timeline NLE with realtime WebM export, the standalone canvas studio, the quick-look viewer, and the image picker + upload/storage adapter that feed them — each mounted live with its add recipe.",
+    "Browser media slices: layered image editor with background removal, video timeline NLE, canvas studio, quick-look viewer, and image picker + upload.",
 };
+
+export const metadata = buildPageMetadata(seo);
 
 /**
  * The Act III headline is image-editor — the layered raster editor whose
@@ -112,6 +117,13 @@ export default function MediaActPage() {
 
   return (
     <>
+      <JsonLd
+        data={collectionPageJsonLd({
+          ...seo,
+          crumb: act.title,
+          parents: [{ name: "Grand Tour", path: "/tour" }],
+        })}
+      />
       <ActHeader act={act} prev={prev} next={next} />
 
       {/* The media centerpiece — the layered raster editor mounted LIVE inline

@@ -4,12 +4,28 @@ import { PageHeader } from "@/components/site/page-header";
 import { DocCard } from "@/components/site/doc-primitives";
 import { site } from "@/lib/content/site";
 import { slices } from "@/lib/content/slices";
+import { JsonLd } from "@/components/site/json-ld";
+import { buildPageMetadata, techArticleJsonLd } from "@/lib/seo";
 
-export const metadata = { title: "Introduction" };
+const seo = {
+  path: "/docs",
+  title: "Documentation — copy-first Next.js & SvelteKit slices",
+  description:
+    "What's in the Rahman Resources box: portable vertical slices, AI-agent install prompts, and a JSON knowledge base for Next.js/React and SvelteKit/Svelte 5.",
+};
+
+export const metadata = buildPageMetadata({ ...seo, type: "article" });
 
 export default function DocsIntroPage() {
   return (
     <div className="space-y-8">
+      <JsonLd
+        data={techArticleJsonLd({
+          ...seo,
+          section: "Documentation",
+          crumb: "Introduction",
+        })}
+      />
       <PageHeader
         eyebrow="Documentation"
         title="Introduction"

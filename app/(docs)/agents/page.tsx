@@ -8,13 +8,28 @@ import { buildAgentPrompt } from "@/lib/agent-prompt";
 import { layouts } from "@/lib/content/layouts";
 import { site } from "@/lib/content/site";
 import { PageHeader } from "@/components/site/page-header";
+import { JsonLd } from "@/components/site/json-ld";
+import { buildPageMetadata, collectionPageJsonLd } from "@/lib/seo";
 import { AgentIndex } from "./agent-index";
 
-export const metadata = { title: "Install with Agent" };
+const seo = {
+  path: "/agents",
+  title: "Install slices with an AI coding agent",
+  description:
+    "Copy-ready install prompts for Claude Code, Codex, and Cursor: each agent reads /api/knowledge and /llms.txt to add Rahman Resources slices to your project.",
+};
+
+export const metadata = buildPageMetadata({ ...seo, type: "article" });
 
 export default function AgentsPage() {
   return (
     <div className="space-y-8">
+      <JsonLd
+        data={collectionPageJsonLd({
+          ...seo,
+          crumb: "Install with Agent",
+        })}
+      />
       <PageHeader
         eyebrow="Automation"
         title="Install with Agent"

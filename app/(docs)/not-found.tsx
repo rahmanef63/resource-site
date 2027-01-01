@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 export default function NotFound() {
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 text-center">
+      <meta name="robots" content="noindex, nofollow" />
       <div className="grid size-14 place-items-center rounded-2xl bg-primary/10">
         <Compass className="size-7 text-primary" />
       </div>

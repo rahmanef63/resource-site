@@ -6,8 +6,17 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/site/page-header";
 import { DocCard } from "@/components/site/doc-primitives";
 import { sources } from "@/lib/content/sources";
+import { JsonLd } from "@/components/site/json-ld";
+import { buildPageMetadata, techArticleJsonLd } from "@/lib/seo";
 
-export const metadata = { title: "Directory" };
+const seo = {
+  path: "/directory",
+  title: "Directory — source projects behind the slice catalog",
+  description:
+    "Source projects that Rahman Resources slices are copied from — each a shipped app you can audit before adopting — plus related projects built from the library.",
+};
+
+export const metadata = buildPageMetadata({ ...seo, type: "article" });
 
 // Apps built from this library — related projects, not slice sources (those live in sources.ts).
 const relatedProjects = [
@@ -19,6 +28,13 @@ const relatedProjects = [
 export default function DirectoryPage() {
   return (
     <div className="space-y-8">
+      <JsonLd
+        data={techArticleJsonLd({
+          ...seo,
+          section: "Catalog",
+          crumb: "Directory",
+        })}
+      />
       <PageHeader
         eyebrow="Catalog"
         title="Directory"

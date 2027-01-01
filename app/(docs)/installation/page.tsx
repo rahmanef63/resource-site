@@ -9,8 +9,17 @@ import { buildAgentPrompt } from "@/lib/agent-prompt";
 import { PageHeader } from "@/components/site/page-header";
 import { site } from "@/lib/content/site";
 import { getFrameworkCoverage } from "@/lib/content/slice-framework-support";
+import { JsonLd } from "@/components/site/json-ld";
+import { buildPageMetadata, techArticleJsonLd } from "@/lib/seo";
 
-export const metadata = { title: "Installation" };
+const seo = {
+  path: "/installation",
+  title: "Installation — install Next.js or SvelteKit slices",
+  description:
+    "Install Rahman Resources with npx or bunx: pick Next.js 16 + React 19 or SvelteKit 2 + Svelte 5, then add slices or hand the install to an AI coding agent.",
+};
+
+export const metadata = buildPageMetadata({ ...seo, type: "article" });
 
 const coverage = getFrameworkCoverage();
 
@@ -31,6 +40,13 @@ export default function InstallationPage() {
   const prompt = buildAgentPrompt({});
   return (
     <div className="space-y-10">
+      <JsonLd
+        data={techArticleJsonLd({
+          ...seo,
+          section: "Get Started",
+          crumb: "Installation",
+        })}
+      />
       <PageHeader
         eyebrow="Get Started"
         title="Installation"

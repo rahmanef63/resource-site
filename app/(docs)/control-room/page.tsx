@@ -4,12 +4,17 @@ import { Phase0, Phase1, Phase2 } from "./page-phases-prep";
 import { Phase3, Phase4 } from "./page-phases-net";
 import { Phase5, Phase6 } from "./page-phases-install";
 import { ApiReference, Operations, ScAllAnchor, Troubleshoot } from "./page-reference";
+import { JsonLd } from "@/components/site/json-ld";
+import { buildPageMetadata, techArticleJsonLd } from "@/lib/seo";
 
-export const metadata = {
+const seo = {
+  path: "/control-room",
   title: "VPS Control Room — install guide",
   description:
     "Install guide for VPS Control Room v2.0 — mobile-first PWA dashboard for driving a single VPS. Run it locally on any OS in one command, or deploy to a VPS (AI-assisted, one-line, manual).",
 };
+
+export const metadata = buildPageMetadata({ ...seo, type: "article" });
 
 const REPO = "https://github.com/rahmanef63/control-room";
 const NPM = "https://www.npmjs.com/package/rahman-cr";
@@ -17,6 +22,13 @@ const NPM = "https://www.npmjs.com/package/rahman-cr";
 export default function ControlRoomPage() {
   return (
     <article className="space-y-8">
+      <JsonLd
+        data={techArticleJsonLd({
+          ...seo,
+          section: "Install guide",
+          crumb: "VPS Control Room",
+        })}
+      />
       <header>
         <PageHeader
           eyebrow="Install guide"

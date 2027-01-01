@@ -5,7 +5,11 @@ import { SLUG_ALIASES, resolveSlugAlias } from "@/lib/content/slice-aliases";
 import { readSliceFiles } from "@/lib/slice-files";
 import { site } from "@/lib/content/site";
 import { getSliceFrameworkSupport } from "@/lib/content/slice-framework-support";
-import { buildPageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/site/json-ld";
+import {
+  buildPageMetadata,
+  softwareSourceCodeJsonLd,
+} from "@/lib/seo";
 import { SliceDetailHeader } from "./slice-detail-header";
 import { SliceDetailClient } from "./slice-detail-client";
 
@@ -25,10 +29,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (alias) redirect(`/slices/${alias}`);
   const slice = getSlice(slug);
   if (!slice) notFound();
+  const frameworks = getSliceFrameworkSupport(slice.slug);
+  const frameworkLabel = frameworks.some((item) => item.id === "svelte-sveltekit")
+    ? "Next.js & SvelteKit"
+    : "Next.js";
+  const description = slice.tagline
+    ? `${slice.tagline} Install with npx rahman-resources add ${slice.slug}.`
+    : slice.description;
   return buildPageMetadata({
-    title: `${slice.title} — Slice`,
-    description: slice.description,
+    title: `${slice.title} — ${frameworkLabel} slice`,
+    description,
     path: `/slices/${slice.slug}`,
+    type: "article",
   });
 }
 
@@ -56,6 +68,17 @@ export default async function SliceDetailPage({ params }: { params: Promise<{ sl
 
   return (
     <>
+      <JsonLd
+        data={softwareSourceCodeJsonLd({
+          path: `/slices/${slice.slug}`,
+          title: slice.title,
+          description: slice.description,
+          version: slice.version,
+          codeRepository: slice.slicePath ? sourceHref : undefined,
+          parents: [{ name: "Slices", path: "/slices" }],
+          crumb: slice.title,
+        })}
+      />
       <SliceDetailHeader
         slice={slice}
         siteUrl={site.url}

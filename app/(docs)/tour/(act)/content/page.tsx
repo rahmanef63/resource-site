@@ -10,14 +10,19 @@ import {
 import { LazySliceMount } from "@/components/site/tour/lazy-slice-mount";
 import { CopyButton } from "@/components/site/copy-button";
 import { Badge } from "@/components/ui/badge";
+import { JsonLd } from "@/components/site/json-ld";
+import { buildPageMetadata, collectionPageJsonLd } from "@/lib/seo";
 
 const ACT_ID = "content";
 
-export const metadata = {
-  title: "Act V — Content | Grand Tour",
+const seo = {
+  path: "/tour/content",
+  title: "Content & editor slices — Grand Tour Act V",
   description:
-    "Document-grade editorial surfaces: the full Notion block editor featured live as the centerpiece, then its shell/sidebar/database, threaded comments, the markdown container with diagrams, the resource library, the TanStack data table, the icon picker, and the public activity log — each mounted live with its add recipe.",
+    "Editorial slices: Notion block editor and shell, threaded comments, markdown with diagrams, resource library, data table, icon picker, and activity log.",
 };
+
+export const metadata = buildPageMetadata(seo);
 
 /**
  * The Act V headline is `notion` — the live block editor. It is FEATURED
@@ -113,6 +118,13 @@ export default function ContentActPage() {
 
   return (
     <>
+      <JsonLd
+        data={collectionPageJsonLd({
+          ...seo,
+          crumb: act.title,
+          parents: [{ name: "Grand Tour", path: "/tour" }],
+        })}
+      />
       <ActHeader act={act} prev={prev} next={next} />
 
       {/* The editorial centerpiece — the live block editor, full-width. notion

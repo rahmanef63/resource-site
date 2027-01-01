@@ -25,12 +25,18 @@ import { MockThumbnail } from "@/components/site/catalog/mock-thumbnail";
 import { UseWideLayout } from "@/components/site/use-wide-layout";
 import { getLatestUpdate } from "@/lib/content/changelog-helpers";
 import { getFrameworkCoverage, getSliceFrameworkSupport } from "@/lib/content/slice-framework-support";
+import { JsonLd } from "@/components/site/json-ld";
+import { buildPageMetadata, collectionPageJsonLd } from "@/lib/seo";
 import { FAMILY_LABEL, familyOfSlug } from "./family-map";
 
-export const metadata = {
-  title: "Slices — portable feature units",
-  description: "Tier-3 portable vertical slices: lift one folder, drop it into any project.",
+const seo = {
+  path: "/slices",
+  title: "Slices — portable Next.js & SvelteKit feature units",
+  description:
+    "Browse copy-first vertical slices for Next.js/React and SvelteKit/Svelte 5: auth, AI, payments, media editors, dashboards, OS shells, and more.",
 };
+
+export const metadata = buildPageMetadata(seo);
 
 const CATEGORY_ICON: Record<string, LucideIcon> = {
   auth: ShieldCheck,
@@ -112,6 +118,16 @@ export default function SlicesPage() {
 
   return (
     <div className="space-y-8">
+      <JsonLd
+        data={collectionPageJsonLd({
+          ...seo,
+          crumb: "Slices",
+          items: slices.map((s) => ({
+            name: s.title,
+            path: `/slices/${s.slug}`,
+          })),
+        })}
+      />
       <UseWideLayout />
       <CatalogHero
         pill="Catalog"

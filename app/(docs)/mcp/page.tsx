@@ -5,17 +5,22 @@ import { RepoLink } from "@/components/site/repo-link";
 import { PageHeader } from "@/components/site/page-header";
 import { site } from "@/lib/content/site";
 import { PACKAGE_VERSIONS } from "@/lib/content/package-versions";
+import { JsonLd } from "@/components/site/json-ld";
+import { buildPageMetadata, techArticleJsonLd } from "@/lib/seo";
 import { ToolsTable, ResourcesTable, WorkflowsSection } from "./page-tables";
 import {
   WhySection, QuickWireSection, ExampleSection,
   SourceOfTruthSection, VersioningSection, TroubleshootSection,
 } from "./page-sections";
 
-export const metadata = {
-  title: "MCP — rahman-resources-mcp",
+const seo = {
+  path: "/mcp",
+  title: "MCP server — rahman-resources-mcp",
   description:
-    "Model Context Protocol server for the Manef Resource catalog. Exposes templates, features, recipes, Claude Skills, and CRUD workflows as MCP tools/resources to Claude Code, Cursor, and Cline.",
+    "Model Context Protocol server that exposes the Rahman Resources catalog — slices, skills, and workflows — as read-only MCP tools and resources to Claude Code, Cursor, and Cline.",
 };
+
+export const metadata = buildPageMetadata({ ...seo, type: "article" });
 
 const NPM_PACKAGE = "rahman-resources-mcp";
 const NPM_URL = `https://www.npmjs.com/package/${NPM_PACKAGE}`;
@@ -24,13 +29,20 @@ const REPO_PATH = `${site.repo}/tree/main/packages/mcp`;
 export default function McpDocsPage() {
   return (
     <div>
+      <JsonLd
+        data={techArticleJsonLd({
+          ...seo,
+          section: "Automation",
+          crumb: "MCP server",
+        })}
+      />
       <PageHeader
         eyebrow="Automation"
         title="MCP server"
         description={
           <>
             <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">{NPM_PACKAGE}</code>{" "}
-            is a Model Context Protocol server that exposes the entire Manef Resource catalog —
+            is a Model Context Protocol server that exposes the entire Rahman Resources catalog —
             every template, feature, recipe, and Claude Skill — to MCP-aware clients
             (Claude Code, Cursor, Cline). Once wired, your agent can <em>discover</em>{" "}
             and <em>compose</em> catalog artifacts without you copy-pasting slugs.

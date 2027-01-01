@@ -10,14 +10,19 @@ import {
 import { IframeThumbnail } from "@/components/site/catalog/iframe-thumbnail";
 import { CopyButton } from "@/components/site/copy-button";
 import { Badge } from "@/components/ui/badge";
+import { JsonLd } from "@/components/site/json-ld";
+import { buildPageMetadata, collectionPageJsonLd } from "@/lib/seo";
 
 const ACT_ID = "os-appshell";
 
-export const metadata = {
-  title: "Act II — OS & App Shell | Grand Tour",
+const seo = {
+  path: "/tour/os-appshell",
+  title: "OS & app shell slices — Grand Tour Act II",
   description:
-    "An assembled web OS: the manifest-driven window manager + mobile surface mounted live as the centerpiece, then the shells, primitives, and desktop apps that run inside it — each mounted live with its add recipe.",
+    "A full web OS in slices: window manager, dashboard/workspace shells, command palette, settings, dialogs, and desktop apps — previewed live with install recipes.",
 };
+
+export const metadata = buildPageMetadata(seo);
 
 /**
  * The Act II headline is appshell itself — the live windowed OS. It is FEATURED
@@ -121,6 +126,13 @@ export default function OsAppShellActPage() {
 
   return (
     <>
+      <JsonLd
+        data={collectionPageJsonLd({
+          ...seo,
+          crumb: act.title,
+          parents: [{ name: "Grand Tour", path: "/tour" }],
+        })}
+      />
       <ActHeader act={act} prev={prev} next={next} />
 
       {/* The OS centerpiece — a live, full-bleed window manager (iframed route,

@@ -6,11 +6,17 @@ import { releases } from "@/lib/content/changelog";
 import { sanitizeEntries } from "@/lib/content/changelog/sanitize";
 import { CHANGELOG_PAGE_SIZE as PAGE_SIZE } from "@/lib/content/changelog-helpers";
 import { Button } from "@/components/ui/button";
+import { JsonLd } from "@/components/site/json-ld";
+import { buildPageMetadata, collectionPageJsonLd } from "@/lib/seo";
 
-export const metadata = {
-  title: "Changelog",
-  description: "Release history for the Manef Resource CLI + MCP + slices.",
+const seo = {
+  path: "/changelog",
+  title: "Changelog — CLI, MCP and slice releases",
+  description:
+    "Release history for the Rahman Resources CLI, MCP server, slices, and site — what changed in each release.",
 };
+
+export const metadata = buildPageMetadata(seo);
 
 /**
  * Dogfood — `/changelog` consumes the canonical `changelog-feed` slice.
@@ -24,9 +30,12 @@ export default function ChangelogPage({
   searchParams: Promise<{ page?: string }>;
 }) {
   return (
-    <Suspense fallback={null}>
-      <ChangelogPaged searchParams={searchParams} />
-    </Suspense>
+    <>
+      <JsonLd data={collectionPageJsonLd({ ...seo, crumb: "Changelog" })} />
+      <Suspense fallback={null}>
+        <ChangelogPaged searchParams={searchParams} />
+      </Suspense>
+    </>
   );
 }
 

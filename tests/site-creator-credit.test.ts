@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { site } from "../lib/content/site";
+import { buildPageMetadata } from "../lib/seo";
 
 it("uses an explicit canonical human author, not a keyword-rich endorsement", () => {
   expect(site.author).toBe("Rahman Fakhru");
@@ -15,7 +16,11 @@ it("mounts the existing credit on the owned landing page only", () => {
   expect(shell).toContain('if (bare) return <>{children}</>');
 });
 it("adds the landing canonical without canonicalising nested docs to home", () => {
-  expect(readFileSync("app/page.tsx", "utf8")).toContain("canonical: site.url");
+  const home = buildPageMetadata({ title: "Home", description: "Home", path: "/" });
+  const docs = buildPageMetadata({ title: "Docs", description: "Docs", path: "/docs" });
+  expect(home.alternates?.canonical).toBe(site.url);
+  expect(docs.alternates?.canonical).toBe(`${site.url}/docs`);
+  expect(readFileSync("app/page.tsx", "utf8")).toContain("buildPageMetadata(");
   expect(readFileSync("app/layout.tsx", "utf8")).not.toContain("canonical: site.url");
 });
 
