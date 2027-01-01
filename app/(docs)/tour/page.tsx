@@ -5,16 +5,31 @@ import { CatalogHero } from "@/components/site/catalog/catalog-hero";
 import { DocCard } from "@/components/site/doc-primitives";
 import { Badge } from "@/components/ui/badge";
 import { UseWideLayout } from "@/components/site/use-wide-layout";
+import { JsonLd } from "@/components/site/json-ld";
+import { buildPageMetadata, collectionPageJsonLd } from "@/lib/seo";
 
-export const metadata = {
-  title: "Grand Tour — the whole catalog, act by act",
+const seo = {
+  path: "/tour",
+  title: "Grand Tour — the whole slice catalog, act by act",
   description:
-    "A guided walk through every slice in the catalog, grouped into six acts from marketing chrome to platform backbone.",
+    "A guided walk through the Rahman Resources slice catalog in six acts, from marketing chrome and OS shells to AI, media, content, and platform backbone.",
 };
+
+export const metadata = buildPageMetadata(seo);
 
 export default function TourPage() {
   return (
     <div className="space-y-8">
+      <JsonLd
+        data={collectionPageJsonLd({
+          ...seo,
+          crumb: "Grand Tour",
+          items: acts.map((act) => ({
+            name: act.title,
+            path: `/tour/${act.id}`,
+          })),
+        })}
+      />
       <UseWideLayout />
       <CatalogHero
         pill="Guided"

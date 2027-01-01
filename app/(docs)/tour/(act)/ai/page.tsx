@@ -6,14 +6,19 @@ import {
   SliceShowcase,
   type ShowcaseSlice,
 } from "@/components/site/tour/slice-showcase";
+import { JsonLd } from "@/components/site/json-ld";
+import { buildPageMetadata, collectionPageJsonLd } from "@/lib/seo";
 
 const ACT_ID = "ai";
 
-export const metadata = {
-  title: "Act IV — AI | Grand Tour",
+const seo = {
+  path: "/tour/ai",
+  title: "AI slices — Grand Tour Act IV",
   description:
-    "A model-driven product end to end: the ChatGPT-style chat workbench, the generation studio, and the local-first assistant; autonomous agents + the AI admin console; and the backend that powers it — the tiered model router, semantic vector search, and the MCP token scaffolding — each previewing env-free with its add recipe.",
+    "AI product slices: chat workbench, generation studio, autonomous agents, AI admin console, model router, vector search, and MCP scaffolding — previewed live.",
 };
+
+export const metadata = buildPageMetadata(seo);
 
 /**
  * Curated AI STORY over Act IV's slices, read top-to-bottom as the product comes
@@ -104,6 +109,13 @@ export default function AiActPage() {
 
   return (
     <>
+      <JsonLd
+        data={collectionPageJsonLd({
+          ...seo,
+          crumb: act.title,
+          parents: [{ name: "Grand Tour", path: "/tour" }],
+        })}
+      />
       <ActHeader act={act} prev={prev} next={next} />
 
       {sections.map((section) => (

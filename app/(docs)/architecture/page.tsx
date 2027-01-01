@@ -1,8 +1,17 @@
 import { CodeBlock } from "@/components/site/code-block";
 import { RepoLink } from "@/components/site/repo-link";
 import { PageHeader } from "@/components/site/page-header";
+import { JsonLd } from "@/components/site/json-ld";
+import { buildPageMetadata, techArticleJsonLd } from "@/lib/seo";
 
-export const metadata = { title: "Architecture" };
+const seo = {
+  path: "/architecture",
+  title: "Architecture — vertical slices and subdomain routing",
+  description:
+    "How Rahman Resources works: copy-first vertical slices, a shared admin-panel dispatcher, host-based subdomain demos, and profile-aware auth and UI rules.",
+};
+
+export const metadata = buildPageMetadata({ ...seo, type: "article" });
 
 export default function ArchitecturePage() {
   const subdomainFlow = `Request → demo-konsultan.rahmanef.com/admin/admin-panel/users
@@ -66,6 +75,13 @@ notion-clone   ✅        ✅          ✅          ✅          ✅         ✅
 
   return (
     <div>
+      <JsonLd
+        data={techArticleJsonLd({
+          ...seo,
+          section: "Get Started",
+          crumb: "Architecture",
+        })}
+      />
       <PageHeader
         eyebrow="Get Started"
         title="Architecture"

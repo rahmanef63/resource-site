@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
-import { site } from "@/lib/content/site";
+import { buildPageMetadata } from "@/lib/seo";
+
+const seo = {
+  path: "/",
+  title: "Rahman Resources — reusable slices for Next.js & SvelteKit",
+  description:
+    "Copy-first vertical slices for Next.js/React and SvelteKit/Svelte 5 — auth, AI, payments, media, dashboards, and OS shells, installable with npx or bunx.",
+};
 
 // Homepage-only canonical; nested documentation must not inherit a homepage canonical.
-export const metadata: Metadata = {
-  alternates: { canonical: site.url },
-  authors: [{ name: site.author, url: site.authorUrl }],
-};
+export const metadata: Metadata = buildPageMetadata(seo);
 
 import { Hero } from "@/components/site/hero";
 import { ShowcaseGrid } from "@/components/site/showcase-grid";

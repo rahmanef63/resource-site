@@ -9,7 +9,8 @@ import { PageHeader } from "@/components/site/page-header";
 import { slices, getSlice } from "@/lib/content/slices";
 import { layouts, getLayout } from "@/lib/content/layouts";
 import { site } from "@/lib/content/site";
-import { buildPageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/site/json-ld";
+import { buildPageMetadata, techArticleJsonLd } from "@/lib/seo";
 import {
   buildLayoutAgentPrompt,
   buildSliceAgentPrompt,
@@ -31,10 +32,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const slice = getSlice(slug);
   const layout = slice ? null : getLayout(slug);
   if (!slice && !layout) notFound();
+  const title = slice?.title ?? layout!.title;
   return buildPageMetadata({
-    title: `${slice?.title ?? layout!.title} — AI prompt`,
-    description: slice?.description ?? layout!.description,
+    title: `${title} — AI install prompt`,
+    description:
+      slice?.tagline ??
+      slice?.description ??
+      layout!.description,
     path: `/agents/${slug}`,
+    type: "article",
   });
 }
 
@@ -57,6 +63,16 @@ export default async function AgentPromptPage({ params }: { params: Promise<{ sl
 
   return (
     <div className="space-y-8">
+      <JsonLd
+        data={techArticleJsonLd({
+          path: `/agents/${slug}`,
+          title: `${title} — AI install prompt`,
+          description: slice?.description ?? layout!.description,
+          section: "Automation",
+          parents: [{ name: "Install with Agent", path: "/agents" }],
+          crumb: title,
+        })}
+      />
       <PageHeader eyebrow={`${kind} · AI prompt`} title={title} description={subtitle} />
 
       <div className="flex flex-wrap gap-2">

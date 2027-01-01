@@ -5,8 +5,17 @@ import { DocCard } from "@/components/site/doc-primitives";
 import { PageHeader } from "@/components/site/page-header";
 import { stack } from "@/lib/content/sections";
 import { getFrameworkCoverage } from "@/lib/content/slice-framework-support";
+import { JsonLd } from "@/components/site/json-ld";
+import { buildPageMetadata, techArticleJsonLd } from "@/lib/seo";
 
-export const metadata = { title: "Stack" };
+const seo = {
+  path: "/stack",
+  title: "Stack — Next.js, SvelteKit, Convex & Rust profiles",
+  description:
+    "Two renderers, one portable slice contract, and npm/Bun as equal install paths — the frameworks, shared foundation, UI libraries, package managers, and delivery tools behind Rahman Resources.",
+};
+
+export const metadata = buildPageMetadata({ ...seo, type: "article" });
 
 const GROUPS = ["Frameworks", "Shared foundation", "UI libraries", "Package managers", "Delivery"] as const;
 
@@ -14,6 +23,13 @@ export default function StackPage() {
   const coverage = getFrameworkCoverage();
   return (
     <div className="space-y-8">
+      <JsonLd
+        data={techArticleJsonLd({
+          ...seo,
+          section: "Get Started",
+          crumb: "Stack",
+        })}
+      />
       <PageHeader
         eyebrow="Get Started"
         title="Stack"

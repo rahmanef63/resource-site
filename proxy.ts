@@ -57,7 +57,10 @@ const KNOWN_AGENT_SLUGS = new Set([
 function rewriteNotFound(request: NextRequest): NextResponse {
   const url = request.nextUrl.clone();
   url.pathname = "/_not-found";
-  return NextResponse.rewrite(url, { status: 404 });
+  return NextResponse.rewrite(url, {
+    status: 404,
+    headers: { "X-Robots-Tag": "noindex, nofollow" },
+  });
 }
 
 export default function proxy(request: NextRequest) {

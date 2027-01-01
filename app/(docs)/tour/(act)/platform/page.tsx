@@ -6,14 +6,19 @@ import {
   SliceShowcase,
   type ShowcaseSlice,
 } from "@/components/site/tour/slice-showcase";
+import { JsonLd } from "@/components/site/json-ld";
+import { buildPageMetadata, collectionPageJsonLd } from "@/lib/seo";
 
 const ACT_ID = "platform";
 
-export const metadata = {
-  title: "Act VI — Platform, Auth & Commerce | Grand Tour",
+const seo = {
+  path: "/tour/platform",
+  title: "Platform, auth & commerce slices — Grand Tour Act VI",
   description:
-    "The backbone that ships a product: @convex-dev/auth (no Clerk), RBAC + user management, the admin/platform-admin control planes, audit + event tracking, the multi-replica rate limiter, transactional/newsletter email, bookings, DOKU & Midtrans payments, guest-cart checkout, and cross-tab sync — each mounted live with its add recipe, key-gated providers shown as honest capability cards.",
+    "Platform slices: Convex auth, RBAC, admin control planes, audit/event tracking, rate limiting, email, bookings, DOKU/Midtrans payments, cart checkout.",
 };
+
+export const metadata = buildPageMetadata(seo);
 
 /**
  * Curated PLATFORM story over Act VI's slices, read as a build-order: identity &
@@ -115,6 +120,13 @@ export default function PlatformActPage() {
 
   return (
     <>
+      <JsonLd
+        data={collectionPageJsonLd({
+          ...seo,
+          crumb: act.title,
+          parents: [{ name: "Grand Tour", path: "/tour" }],
+        })}
+      />
       <ActHeader act={act} prev={prev} next={next} />
 
       {sections.map((section) => (

@@ -7,7 +7,9 @@ import { GeistMono } from "geist/font/mono";
 import { SiteShell } from "@/components/site/site-shell";
 import { ThemePresetProvider } from "@/components/site/theme-preset-provider";
 import { VersionWatcher } from "@/components/system/VersionWatcher";
+import { JsonLd } from "@/components/site/json-ld";
 import { site } from "@/lib/content/site";
+import { siteGraphJsonLd } from "@/lib/seo";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,6 +19,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   applicationName: site.name,
   publisher: site.publisher,
+  authors: [{ name: site.author, url: site.authorUrl }],
   icons: {
     icon: [
       { url: "/brand-assets/favicon.svg", type: "image/svg+xml" },
@@ -52,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${GeistSans.variable} ${GeistMono.variable}`}
     >
       <body className="min-h-screen bg-background font-sans antialiased">
+        <JsonLd data={siteGraphJsonLd()} />
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <ThemePresetProvider>
             <Suspense fallback={null}>
