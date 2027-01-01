@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rahmanef-resources-site",
+  "account_id": "1a35c62e9c049eb106f6b0558a9a8bc8",
+  "compatibility_date": "2026-10-10",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "main": "./worker/index.js",
+  "routes": [
+    { "pattern": "resource.rahmanef.com", "custom_domain": true },
+    { "pattern": "demo-personal-branding.rahmanef.com", "custom_domain": true },
+    { "pattern": "demo-konsultan.rahmanef.com", "custom_domain": true },
+    { "pattern": "demo-kreator.rahmanef.com", "custom_domain": true },
+    { "pattern": "demo-wirausaha.rahmanef.com", "custom_domain": true },
+    { "pattern": "demo-riset.rahmanef.com", "custom_domain": true },
+    { "pattern": "demo-agency.rahmanef.com", "custom_domain": true },
+    { "pattern": "demo-saas.rahmanef.com", "custom_domain": true },
+    { "pattern": "demo-nosion.rahmanef.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "dist/client",
+    "not_found_handling": "none",
+    "binding": "ASSETS"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "VINEXT_KV_CACHE",
+      "id": "16d77b09b6914edcb281be9110d295e3"
+    }
+  ]
+}
