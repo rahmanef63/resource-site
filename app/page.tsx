@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { buildPageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/site/json-ld";
+import { buildPageMetadata, collectionPageJsonLd } from "@/lib/seo";
 
 const seo = {
   path: "/",
@@ -20,6 +21,7 @@ import { GetStarted } from "@/components/site/get-started";
 export default function HomePage() {
   return (
     <>
+      <JsonLd data={collectionPageJsonLd({ path: "/", title: seo.title, description: seo.description })} />
       <Hero />
       <FeaturesGrid />
       <ShowcaseGrid kind="slices" />
